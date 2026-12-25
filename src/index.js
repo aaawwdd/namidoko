@@ -40,14 +40,15 @@ async function readTide(code, dates, prev, spare) {
   return days;
 }
 
-// 1回の仕事を軽くするため、県を2つの組に分けて、かわるがわる読む（無料プランは1回のCPUが10ミリ秒まで）。
+// 1回の仕事を軽くするため、県を4つの組に分けて、かわるがわる読む（無料プランは1回のCPUが10ミリ秒まで）。
+const PARTS = [0, 1, 2, 3];
 const OFFICES = [...new Set(Object.values(AREAS).map((a) => a.office))];
-export const partOf = (id) => OFFICES.indexOf(AREAS[id].office) % 2;
+export const partOf = (id) => OFFICES.indexOf(AREAS[id].office) % PARTS.length;
 const idsOf = (part) => Object.keys(AREAS).filter((id) => partOf(id) === part);
 // その組をいちばん長く確かめていない時間（分）。まだ読んでいない海があれば Infinity。
 const age = (data, part, now) => Math.max(...idsOf(part).map((id) => (data?.areas && id in data.areas ? (now - Date.parse(data.areas[id]?.checked ?? data.updated)) / MINUTE : Infinity)));
 
-export async function refresh(env, old, parts = [0, 1], now = Date.now()) {
+export async function refresh(env, old, parts = PARTS, now = Date.now()) {
   const dates = Array.from({ length: 7 }, (_, plus) => jstDate(now, plus)); // 潮は1週間分
   const ids = parts.flatMap(idsOf), codes = [...new Set(BEACHES.filter((b) => ids.includes(b.area)).map((b) => b.tide))];
   const all = async (keys, read) => Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await read(k)])));
@@ -71,13 +72,13 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     let data = await attempt('read', () => env.DATA.get(KEY, 'json'), null);
     // 決まった時刻の読みこみが止まっていたら、見に来た人の呼び出しで読み直す。
-    const now = Date.now(), old = [0, 1].map((part) => age(data, part, now)), late = [0, 1].filter((p) => old[p] > 90), soon = [0, 1].filter((p) => old[p] > 45);
+    const now = Date.now(), old = PARTS.map((part) => age(data, part, now)), late = PARTS.filter((p) => old[p] > 90), soon = PARTS.filter((p) => old[p] > 45);
     if (late.length) data = await refresh(env, data, late, now);
     else if (soon.length) ctx.waitUntil(refresh(env, data, soon.slice(0, 1), now));
     return Response.json(data, { headers: { 'Cache-Control': 'public, max-age=300' } });
   },
   async scheduled(controller, env) {
-    const part = Math.floor(new Date(controller.scheduledTime).getUTCMinutes() / 15) % 2; // 7分・37分と、22分・52分
+    const part = Math.floor(new Date(controller.scheduledTime).getUTCMinutes() / 7.5) % PARTS.length; // 3分は0、10分は1、18分は2、25分は3、33分はまた0
     await refresh(env, await attempt('read', () => env.DATA.get(KEY, 'json'), null), [part]);
   }
 };

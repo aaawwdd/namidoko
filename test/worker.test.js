@@ -59,18 +59,21 @@ test('Worker: ほかのページは静的ファイルへ渡し、POSTは断る',
   assert.equal(await (await worker.fetch(new Request('https://x.test/guide/'), env, ctx)).text(), 'asset');
   assert.equal((await worker.fetch(new Request(api, { method: 'POST' }), env, ctx)).status, 405);
 });
-test('Worker: 決まった時刻には半分ずつ読み、もう半分は残す', async () => {
+test('Worker: 決まった時刻には4つの組を順番に読み、ほかの組は残す', async () => {
   const { env, ctx, calls, store } = setup();
   await worker.fetch(api, env, ctx);
   const key = Object.keys(store)[0], saved = JSON.parse(store[key]), past = '2026-12-25T00:00:00.000Z';
   for (const a of Object.values(saved.areas)) a.checked = past;
   store[key] = JSON.stringify(saved);
-  for (const [minute, part] of [[7, 0], [22, 1]]) {
+  let read = 0;
+  for (const [minute, part] of [[3, 0], [10, 1], [18, 2], [25, 3]]) {
     const n = calls.length;
     await worker.scheduled({ scheduledTime: Date.UTC(2026, 11, 25, 3, minute) }, env);
-    assert.equal(calls.slice(n).filter((u) => u.includes('/forecast/')).length, 5);
+    const files = calls.slice(n).filter((u) => u.includes('/forecast/')).length;
+    assert.ok(files === 2 || files === 3); read += files;
     const now = JSON.parse(store[key]).areas;
     assert.equal(Object.keys(now).length, 13);
-    for (const [id, a] of Object.entries(now)) assert.equal(a.checked === past, part === 0 && partOf(id) === 1, id);
+    for (const [id, a] of Object.entries(now)) assert.equal(a.checked === past, partOf(id) > part, id);
   }
+  assert.equal(read, 10);
 });
