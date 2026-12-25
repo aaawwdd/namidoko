@@ -4,7 +4,6 @@ import { $, $$, dayOf, favorites, heart, issuedLabel, labelDays, load, segment, 
 
 const state = { day: startDay(), level: startLevel(), data: undefined };
 const rows = new Map($$('.rows li[data-beach]').map((li) => [li.dataset.beach, li]));
-const pins = new Map($$('.pin').map((a) => [a.dataset.beach, a]));
 const homes = new Map([...rows].map(([slug, li]) => [slug, li.parentElement]));
 
 // お気に入りは、一覧のいちばん上へ移す。
@@ -21,17 +20,16 @@ function render() {
   const now = Date.now(), date = dayOf(day, now);
   let count = 0, known = false;
   for (const b of BEACHES) {
-    const r = judge(data, b, level, date, now), li = rows.get(b.slug), pin = pins.get(b.slug), href = `/umi/${b.slug}/?day=${day}`;
+    const r = judge(data, b, level, date, now), li = rows.get(b.slug);
     if (r.fit) count += 1;
     if (r.why !== 'nodata') known = true;
     $('.tag', li).textContent = r.fit ? '合う' : r.why === 'nodata' ? '確認中' : '見送り';
     $('.tag', li).classList.toggle('on', r.fit);
     $('em', li).textContent = r.why === 'nodata' ? b.city : `波 ${waveLabel(r.day.h)}m・${r.day.w.dir ?? ''}の風`;
-    $('a', li).href = href; pin.href = href;
-    pin.classList.toggle('on', r.fit);
+    $('a', li).href = `/umi/${b.slug}/?day=${day}`;
   }
   const issued = Object.values(data?.areas ?? {}).map((a) => a?.issued).filter(Boolean).sort().pop();
-  text('sum', !known ? '新しい予報を読みこめていません。' : count ? `合う海が ${count}か所` : '合う海はなし。むりせず見学の日。');
+  text('sum', !known ? '新しい予報を読みこめていません。' : count ? `合う海が ${count}か所` : '合う海はなし。海に入らない日。');
   text('source', `気象庁の予報${issued ? `（${issuedLabel(issued)}）` : ''}`);
 }
 

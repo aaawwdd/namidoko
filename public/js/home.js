@@ -1,107 +1,74 @@
 import { BEACHES, LEVELS } from './beaches.js';
-import { recommend } from './rules.js';
+import { judge, recommend } from './rules.js';
 import { $, $$, DAYS, dayOf, heart, highTide, issuedLabel, labelDays, load, segment, startDay, startLevel, store, text, waveLabel } from './data.js';
 
-const SCENES = ['puka', 'sui', 'nori', 'gan'], WORDS = ['きょう', 'あした', 'あさって'];
-const home = $('.home'), heroes = $$('.hero img'), surge = $('.surge');
-const state = { day: startDay(), level: startLevel(), pick: 0, data: undefined };
-let kick = 0;
-
-function show(id) {
-  if (home.dataset.scene !== id) {
-    home.dataset.scene = id;
-    surge.style.animation = 'none'; void surge.offsetWidth; surge.style.animation = '';
-  }
-  for (const img of heroes) {
-    if (img.dataset.src && img.dataset.pose === id) { img.src = img.dataset.src; delete img.dataset.src; }
-    img.hidden = img.dataset.pose !== id;
-  }
-}
+const WORDS = ['きょう', 'あした', 'あさって'];
+const home = $('.home'), pins = new Map($$('.pin').map((b) => [b.dataset.beach, b]));
+const state = { day: startDay(), level: startLevel(), pick: null, data: undefined };
 
 function render() {
-  const { data, day, level, pick } = state, now = Date.now(), date = dayOf(day, now);
-  if (data === undefined) return show(SCENES[level]);
+  home.dataset.level = state.level;
+  const { data, day, level } = state;
+  if (data === undefined) return;
+  const now = Date.now(), date = dayOf(day, now), who = LEVELS[level];
   const { list, rest } = recommend(data, BEACHES, level, date, now);
-  const r = rest ?? list[pick % list.length], none = rest?.why === 'nodata';
-  show(none ? SCENES[level] : rest ? 'suya' : SCENES[level]);
-  text('lead', none ? 'おすすめはお休み中' : rest ? '砂浜で見学の日' : `${LEVELS[level]}の人に合う海`);
-  text('name', none ? '予報を確認中' : rest ? '海はおやすみ' : r.beach.name);
-  $('#name').classList.toggle('long', !rest && r.beach.name.length > 5);
-  text('why', none ? '新しい予報を読みこめていません。' : rest ? r.text : r.note || r.beach.lead);
-  $('#next').style.visibility = list.length > 1 ? 'visible' : 'hidden';
-  text('count', `${(pick % Math.max(list.length, 1)) + 1}/${list.length}`);
-  text('wind', none ? '−' : r.day.w.dir ?? '−');
-  text('wave', none ? '−' : waveLabel(r.day.h));
-  text('tide', none ? '−' : highTide(data, r.beach.tide, date));
-  const last = Object.values(data?.areas ?? {}).map((a) => a?.issued).filter(Boolean).sort().pop();
-  text('source', none ? (last ? `最後の予報は${issuedLabel(last)}` : '気象庁の予報') : `気象庁の予報・${r.label}（${issuedLabel(r.area.issued)}）`);
+  const none = rest?.why === 'nodata';
+  // どのレベルにも合う海がない日は、地図全体を荒れた海にする。
+  const storm = Boolean(rest) && !none && LEVELS.every((_, i) => !recommend(data, BEACHES, i, date, now).list.length);
+  home.dataset.sky = none ? 'wait' : storm ? 'storm' : rest ? 'rest' : 'fine';
 
-  // おやすみの日は、合う海がある別の日へ案内する。
-  const go = $('#go'), sub = $('#sub'), like = $('#like');
-  const other = rest ? [...Array(DAYS).keys()].find((i) => i !== day && recommend(data, BEACHES, level, dayOf(i, now), now).list.length) : undefined;
-  like.hidden = Boolean(rest);
-  sub.hidden = other === undefined;
-  if (rest) {
-    go.href = '/guide/';
-    go.textContent = '陸でできる練習';
-    if (other !== undefined) { sub.textContent = `${WORDS[other]}の海`; sub.onclick = () => pickDay(other); }
-  } else {
-    go.href = `/umi/${r.beach.slug}/?day=${day}`;
-    go.textContent = 'くわしく見る';
-    heart(like, r.beach.slug, r.beach.name);
+  const chosen = state.pick && BEACHES.find((b) => b.slug === state.pick);
+  const r = chosen ? { beach: chosen, ...judge(data, chosen, level, date, now) } : list[0] ?? rest;
+  const known = r.why !== 'nodata';
+  for (const b of BEACHES) {
+    const pin = pins.get(b.slug), order = list.findIndex((x) => x.beach === b);
+    pin.classList.toggle('on', order >= 0);
+    pin.classList.toggle('best', b === r.beach && order >= 0);
+    pin.setAttribute('aria-pressed', b === r.beach && (order >= 0 || b === chosen));
+    pin.setAttribute('aria-label', `${b.name}、${order >= 0 ? '合う' : none ? '確認中' : '見送り'}`);
+    pin.style.setProperty('--i', Math.max(order, 0));
   }
+  text('stop', storm ? `${WORDS[day]}は、海に入らない日` : `${who}の人は、海に入らない日`);
+  // 警報が出ているときは、砂浜での見学もすすめない。
+  const alarm = Boolean(rest) && Object.values(data?.areas ?? {}).some((a) => a?.warnings?.some((w) => w.stop));
+  text('stop-sub', alarm ? '警報が出ています。海岸にも近づかないで。' : storm ? 'どのレベルにも合う海がありません。' : `${BEACHES.length}か所すべて見送り。`);
+
+  text('lead', !known ? 'おすすめはお休み中' : r.fit ? `${who}の人に合う海` : chosen ? `${who}の人は見送り` : alarm ? '海に近づかない日' : '砂浜で見学の日');
+  text('name', !known ? '予報を確認中' : r.fit || chosen ? r.beach.name : '海はおやすみ');
+  $('#name').classList.toggle('long', known && (r.fit || chosen) && r.beach.name.length > 5);
+  text('why', !known ? '新しい予報を読みこめていません。' : r.fit ? r.note || r.beach.lead : r.text);
+  $('#next').style.visibility = list.length > (r.fit ? 1 : 0) ? 'visible' : 'hidden';
+  const order = list.findIndex((x) => x.beach === r.beach);
+  text('count', order < 0 ? '候補へ' : `${order + 1}/${list.length}`);
+  text('wind', known ? r.day.w.dir ?? '−' : '−');
+  text('wave', known ? waveLabel(r.day.h) : '−');
+  text('tide', known ? highTide(data, r.beach.tide, date) : '−');
+  const last = Object.values(data?.areas ?? {}).map((a) => a?.issued).filter(Boolean).sort().pop();
+  text('source', known ? `気象庁・${r.label}（${issuedLabel(r.area.issued)}）` : last ? `最後の予報は${issuedLabel(last)}` : '気象庁の予報');
+
+  const go = $('#go'), sub = $('#sub'), like = $('#like'), open = known && (r.fit || chosen);
+  // 合う海がない日は、合う海がある別の日へ案内する。
+  const other = rest && !chosen ? [...Array(DAYS).keys()].find((i) => i !== day && recommend(data, BEACHES, level, dayOf(i, now), now).list.length) : undefined;
+  like.hidden = !open;
+  sub.hidden = other === undefined;
+  if (other !== undefined) { sub.textContent = `${WORDS[other]}の海`; sub.onclick = () => { setDay(other); change({ day: other }); }; }
+  go.href = open ? `/umi/${r.beach.slug}/?day=${day}` : '/guide/';
+  go.textContent = open ? 'くわしく見る' : '陸でできる練習';
+  if (open) heart(like, r.beach.slug, r.beach.name);
 }
 
-const setDay = segment($('.day'), state.day, (day) => { Object.assign(state, { day, pick: 0 }); kick = 1; render(); });
-function pickDay(day) { setDay(day); Object.assign(state, { day, pick: 0 }); kick = 1; render(); }
-const setLevel = segment($('.lv'), state.level, chooseLevel);
-function chooseLevel(level) { Object.assign(state, { level, pick: 0 }); kick = 1; store.set('level', level); render(); }
-$('#next').addEventListener('click', () => { state.pick += 1; render(); });
+const change = (next) => { Object.assign(state, { pick: null }, next); render(); };
+const setDay = segment($('.day'), state.day, (day) => change({ day }));
+segment($('.lv'), state.level, (level) => { store.set('level', level); change({ level }); });
+for (const [slug, pin] of pins) pin.addEventListener('click', () => change({ pick: slug }));
+$('#next').addEventListener('click', () => {
+  const { list } = recommend(state.data, BEACHES, state.level, dayOf(state.day), Date.now());
+  const at = list.findIndex((x) => x.beach.slug === (state.pick ?? list[0]?.beach.slug));
+  change({ pick: list[(at + 1) % list.length].beach.slug });
+});
 
 const update = (data) => { if (data || state.data === undefined) state.data = data; labelDays($('.day'), state.data); render(); };
 labelDays($('.day'));
 render();
 load().then(update);
 setInterval(() => load().then(update), 15 * 60e3);
-
-// ほかのポーズは、最初の画面が出たあとで用意する。
-addEventListener('load', () => setTimeout(() => {
-  for (const { dataset } of heroes) {
-    if (dataset.src) new Image().src = dataset.src;
-    new Image().src = dataset.word;
-  }
-}, 1200));
-
-// 左右スワイプでレベルを変える。
-const stage = $('.stage');
-let x0 = null;
-stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-stage.addEventListener('pointerup', (e) => {
-  if (x0 === null) return;
-  const dx = e.clientX - x0, level = state.level + (dx < -46 ? 1 : dx > 46 ? -1 : 0);
-  x0 = null;
-  if (level !== state.level && level in LEVELS) { setLevel(level); chooseLevel(level); }
-});
-
-// 指やマウスに合わせて、文字とラッコを波のようにゆらす。
-const [ghost, word, otter] = $$('.stage > .layer');
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const a = { x: 0, y: 0 }, b = { x: 0, y: 0 };
-let tx = 0, ty = 0, last = 0, raf = 0;
-home.addEventListener('pointermove', (e) => {
-  tx = (e.clientX / innerWidth - 0.5) * 2; ty = (e.clientY / innerHeight - 0.5) * 2; last = performance.now();
-});
-function tick(now) {
-  raf = requestAnimationFrame(tick);
-  const t = now / 1000, sea = home.dataset.scene === 'suya' ? 0 : 1, sin = Math.sin;
-  if (now - last > 1600) { tx *= 0.97; ty *= 0.97; }
-  kick *= 0.95;
-  a.x += (tx * 16 - a.x) * 0.10; a.y += (ty * 12 - a.y) * 0.10;
-  b.x += (a.x * 1.9 - b.x) * 0.06; b.y += (a.y * 1.9 - b.y) * 0.06;
-  word.style.transform = `translate(${a.x + sin(t * 0.7) * 4 * sea}px,${a.y + sin(t) * 5 * sea}px)`;
-  ghost.style.transform = `translate(${b.x + sin(t * 0.7 - 0.9) * 11 * sea}px,${b.y + 7 * sea + sin(t - 0.9) * 12 * sea + kick * 46}px)`;
-  otter.style.transform = `translate(${-a.x * 0.8}px,${-a.y * 0.6 + sin(t * 1.35) * 7 * sea}px) rotate(${sin(t * 0.95) * 2.2 * sea}deg)`;
-}
-const motion = () => { cancelAnimationFrame(raf); if (!calm.matches) raf = requestAnimationFrame(tick); };
-calm.addEventListener('change', motion);
-motion();

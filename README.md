@@ -4,9 +4,9 @@
 
 - 風・波・警報・注意報・潮は、気象庁ホームページの値と予報区をそのまま使う。独自の予報は作らない。
 - 「合う・見送り」の決まりは `public/js/rules.js`。
-- 海の追加は `public/js/beaches.js` と、地図の名札の位置（`scripts/build.mjs` の `LABELS`）。
+- 海の追加は `public/js/beaches.js` と、トップの地図の名札の位置（`scripts/build.mjs` の `LABELS`）。
 - サイト名は `scripts/build.mjs` の `SITE` と `scripts/logo.svg`。
-- ページ: トップ、`/umi/`（地図と一覧）、`/umi/◯◯/`（海ごと）、`/guide/`、`/junbi/`（服装・持ち物・ことば）、`/about/`。
+- ページ: トップ（地図）、`/umi/`（一覧）、`/umi/◯◯/`（海ごと）、`/guide/`、`/junbi/`（服装・持ち物・ことば）、`/about/`。
 
 ## しくみ
 

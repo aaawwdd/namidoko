@@ -10,6 +10,8 @@ function show(i) {
   next.textContent = i < names.length - 1 ? `つぎは「${names[i + 1]}」` : 'はじめから見る';
   history.replaceState(null, '', `#${topics[i].id}`);
 }
-const set = segment(tabs, at, show);
-next.addEventListener('click', () => { const i = (at + 1) % names.length; set(i); show(i); scrollTo({ top: 0 }); });
+// 下まで読んだあとに切りかえても、1番から見られるように上へ戻す。
+const toTop = () => { const y = topics[at].getBoundingClientRect().top + scrollY - 76; if (scrollY > y) scrollTo({ top: y }); };
+const set = segment(tabs, at, (i) => { show(i); toTop(); });
+next.addEventListener('click', () => { const i = (at + 1) % names.length; set(i); show(i); toTop(); });
 show(at);

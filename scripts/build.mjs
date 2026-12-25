@@ -25,7 +25,7 @@ const RANGES = ['〜0.5m', '〜1m', '1〜2m', '1.5m〜'];
 const days = `<div class="seg day" style="--n:3" role="group" aria-label="日にち"><i aria-hidden="true"></i>${['きょう', 'あした', 'あさって'].map((d) => `<button type="button" aria-pressed="false">${d}<small></small></button>`).join('')}</div>`;
 const levels = `<div class="seg lv" style="--n:4" role="group" aria-label="レベル"><i aria-hidden="true"></i>${LEVELS.map((l, i) => `<button type="button" aria-pressed="false">${wave(i)}${l}<small>${RANGES[i]}</small></button>`).join('')}</div>`;
 const gauge = '<dl class="gauge num"><div><dt>風</dt><dd id="wind">−</dd></div><div><dt>波</dt><dd><span id="wave">−</span><small>m</small></dd></div><div><dt>満潮</dt><dd id="tide">−</dd></div></dl>';
-const NAV = [['/umi/', '地図'], ['/guide/', 'ガイド'], ['/junbi/', 'じゅんび']];
+const NAV = [['/umi/', '一覧'], ['/guide/', 'ガイド'], ['/junbi/', '準備']];
 const bar = (here = '') => `<header class="bar"><a class="home-link" href="/" aria-label="${SITE} トップ">${LOGO}</a><nav aria-label="ページ">${NAV.map(([href, t]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>`;
 const FORECAST = '<link rel="preload" href="/api/forecast" as="fetch" crossorigin>\n';
 
@@ -43,7 +43,7 @@ const page = ({ title, description, tone = '#0C627C', body, attrs = '', script, 
 <link rel="apple-touch-icon" href="/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&amp;family=Zen+Old+Mincho:wght@700;900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&amp;display=swap">
 <link rel="stylesheet" href="/css/site.css">
 ${preload}${script ? `<link rel="modulepreload" href="/js/beaches.js"><link rel="modulepreload" href="/js/rules.js"><link rel="modulepreload" href="/js/data.js">
 <script type="module" src="/js/${script}.js"></script>
@@ -54,68 +54,63 @@ ${body}
 </html>
 `;
 
-// ---- トップ
-const poses = [
-  ['puka', 'ボードにあおむけで貝を抱えるラッコ'], ['sui', 'うつぶせでパドリングするラッコ'], ['nori', '両手を広げて波に乗るラッコ'],
-  ['gan', 'サングラスをかけて波に乗るラッコ'], ['suya', '砂浜のタオルで昼寝するラッコ']
-];
-const words = '<div class="word"></div><div class="word"></div>';
+// ---- トップ（地図）
+const LABELS = { // 地図の名札: 名前、位置（%）、ラッコが立つ側
+  ajigaura: ['阿字ヶ浦', 78, 13], oarai: ['大洗', 78, 23], hirai: ['平井', 80, 33], hasaki: ['波崎', 82, 43], katakai: ['片貝', 78, 53], ichinomiya: ['一宮', 78, 63], tsurigasaki: ['釣ヶ崎', 78, 73], onjuku: ['御宿', 78, 83],
+  kugenuma: ['鵠沼', 54, 77], tsujido: ['辻堂', 54, 87], shirahama: ['白浜', 34, 82], tatadohama: ['多々戸', 31, 92], shizunami: ['静波', 3, 82, 'r']
+};
+const spot = ([lat, lon]) => [(lon - COAST.lon[0]) / (COAST.lon[1] - COAST.lon[0]) * COAST.width, (COAST.lat[1] - lat) / (COAST.lat[1] - COAST.lat[0]) * COAST.height];
+const px = (n) => Math.round(n * 10) / 10;
+const leaders = BEACHES.map((b) => { const [x, y] = spot(b.at), [, lx, ly] = LABELS[b.slug]; return `<path d="M${px(x)} ${px(y)}L${px((lx + 2) / 100 * COAST.width)} ${px(ly / 100 * COAST.height)}"></path>`; }).join('');
+const dots = BEACHES.map((b) => { const [x, y] = spot(b.at); return `<circle cx="${px(x)}" cy="${px(y)}" r="9"></circle>`; }).join('');
+const prefs = [['茨城', 590, 185], ['千葉', 592, 425], ['東京', 432, 385], ['神奈川', 330, 445], ['静岡', 140, 545]].map(([t, x, y]) => `<text x="${x}" y="${y}">${t}</text>`).join('');
+const box = `viewBox="0 0 ${COAST.width} ${COAST.height}" aria-hidden="true"`;
 put('index.html', page({
   title: `${SITE}｜きょうの海、どこがいい？`,
-  description: '気象庁の予報をもとに、レベルに合うサーフィンの海を見つけるサイト。',
+  description: '気象庁の予報をもとに、レベルに合うサーフィンの海を地図で見つけるサイト。',
   tone: '#0A506E', script: 'home', preload: FORECAST,
-  body: `<div class="home" data-scene="nori">
-<picture class="pan"><source media="(max-width:700px)" srcset="/img/sea-m.webp"><img src="/img/sea.webp" alt="空から見た青い海と白い波、砂浜" fetchpriority="high"></picture>
-<div class="dark" aria-hidden="true"></div>
+  body: `<div class="home" data-level="2" data-sky="wait">
+<section class="chart" aria-label="海の地図">
+<picture class="pan"><source media="(max-width:700px)" srcset="/img/sea-m.webp"><img src="/img/sea.webp" alt="" fetchpriority="high"></picture>
 <div class="shine" aria-hidden="true"><b></b><b></b></div>
-<div class="grade" aria-hidden="true"></div>
+<div class="core">
+<svg class="foam" ${box}><defs><path id="coast" d="${COAST.path}"></path></defs><use href="#coast" fill="none" stroke="#fff" stroke-width="30" stroke-linejoin="round"></use></svg>
+<svg class="land" ${box}><defs><linearGradient id="sand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAF3E5"></stop><stop offset="1" stop-color="#EADCC2"></stop></linearGradient></defs><use href="#coast" fill="url(#sand)" stroke="#fff" stroke-width="8" stroke-linejoin="round" paint-order="stroke"></use><g class="prefs">${prefs}</g></svg>
+<div class="gloom" aria-hidden="true"></div>
+<svg class="lines" ${box}><g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85">${leaders}</g><g fill="#D8452E" stroke="#fff" stroke-width="4">${dots}</g></svg>
+<img class="nap" src="/img/otter-suya.webp" alt="砂浜のタオルで昼寝するラッコ" loading="lazy">
+<div class="stop" role="status"><strong id="stop"></strong><span id="stop-sub"></span></div>
+${BEACHES.map((b) => { const [name, x, y, side] = LABELS[b.slug]; return `<button type="button" class="pin${side ? ' right' : ''}" data-beach="${b.slug}" aria-pressed="false" style="left:${x}%;top:${y}%">${name}<i aria-hidden="true"></i></button>`; }).join('\n')}
+</div>
+<div class="rain" aria-hidden="true"></div>
 <div class="over">${bar()}</div>
-<main class="stage">
-<div class="layer" aria-hidden="true" style="opacity:.3"><div class="words mid">${words}</div></div>
-<div class="layer" aria-hidden="true"><div class="words mid surge">${words}</div></div>
-<div class="layer"><div class="hero mid">
-${poses.map(([id, alt]) => `<img data-pose="${id}" data-src="/img/otter-${id}.webp" data-word="/img/word-${id}.webp" alt="${alt}" hidden>`).join('\n')}
-</div></div>
-</main>
+<div class="trial">試験公開中</div>
+</section>
 <section class="sheet" aria-label="海をえらぶ">
 ${days}
 ${levels}
 <div class="pick" aria-live="polite"><div><div class="lead" id="lead">予報を読みこみ中</div><h1 class="name" id="name">海をさがす</h1><div class="why" id="why">気象庁の予報を確かめています。</div></div>
 <button type="button" class="next" id="next" aria-label="次の候補を見る" style="visibility:hidden">${icon(RIGHT)}<span id="count"></span></button></div>
 ${gauge}
-<div class="acts"><button type="button" class="go" id="sub" hidden></button><a class="go" id="go" href="/umi/">地図でえらぶ</a><button type="button" class="heart" id="like" aria-pressed="false" aria-label="お気に入り" hidden>${HEART}</button></div>
-<div class="small foot"><span id="source">気象庁の予報</span><a href="/about/">試験公開中・見かた</a></div>
+<div class="acts"><button type="button" class="go" id="sub" hidden></button><a class="go" id="go" href="/umi/">一覧を見る</a><button type="button" class="heart" id="like" aria-pressed="false" aria-label="お気に入り" hidden>${HEART}</button></div>
+<div class="small foot"><span id="source">気象庁の予報</span><a href="/about/">見かた</a></div>
 </section>
 </div>`
 }));
 
-// ---- 地図と一覧
-const LABELS = { // 地図の名札の位置（%）
-  ajigaura: ['阿字ヶ浦', 78, 9], oarai: ['大洗', 78, 20], hirai: ['平井', 80, 31], hasaki: ['波崎', 82, 42], katakai: ['片貝', 78, 53], ichinomiya: ['一宮', 78, 64], tsurigasaki: ['釣ヶ崎', 78, 75], onjuku: ['御宿', 78, 86],
-  kugenuma: ['鵠沼', 53, 80], tsujido: ['辻堂', 53, 91], shirahama: ['白浜', 33, 82], tatadohama: ['多々戸', 29, 93], shizunami: ['静波', 4, 90]
-};
-const spot = ([lat, lon]) => [(lon - COAST.lon[0]) / (COAST.lon[1] - COAST.lon[0]) * COAST.width, (COAST.lat[1] - lat) / (COAST.lat[1] - COAST.lat[0]) * COAST.height];
-const px = (n) => Math.round(n * 10) / 10;
-const leaders = BEACHES.map((b) => { const [x, y] = spot(b.at), [, lx, ly] = LABELS[b.slug]; return `<path d="M${px(x)} ${px(y)}L${px((lx + 2) / 100 * COAST.width)} ${px(ly / 100 * COAST.height)}"></path>`; }).join('');
-const dots = BEACHES.map((b) => { const [x, y] = spot(b.at); return `<circle cx="${px(x)}" cy="${px(y)}" r="9"></circle>`; }).join('');
-const prefs = [['茨城', 610, 130], ['千葉', 595, 390], ['東京', 420, 335], ['神奈川', 330, 400], ['静岡', 130, 470]].map(([t, x, y]) => `<text x="${x}" y="${y}">${t}</text>`).join('');
+// ---- 一覧
 const row = (b) => `<li data-beach="${b.slug}"><a href="/umi/${b.slug}/"><span><strong>${b.name}</strong><em>${b.city}</em></span><span class="tag">−</span></a><button type="button" class="heart">${HEART}</button></li>`;
 put('umi/index.html', page({
-  title: `海の地図｜${SITE}`, description: '茨城・千葉・湘南・静岡の海を、地図と一覧からえらぶ。', script: 'map', preload: FORECAST,
+  title: `海の一覧｜${SITE}`, description: '茨城・千葉・湘南・静岡の海を、一覧からえらぶ。', script: 'list', preload: FORECAST,
   body: `${bar('/umi/')}
 <main class="page plain">
-<div class="head"><h1>海をえらぶ</h1></div>
-<div class="pick-sea">
-<div class="map"><svg viewBox="0 0 ${COAST.width} ${COAST.height}" preserveAspectRatio="none" aria-hidden="true"><path d="${COAST.path}" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round" opacity=".28"></path><path d="${COAST.path}" fill="#EFE5D2" stroke="#fff" stroke-width="7" stroke-linejoin="round"></path><g fill="#8C7B62" font-size="30" font-weight="700" text-anchor="middle">${prefs}</g><g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9">${leaders}</g><g fill="#D8452E" stroke="#fff" stroke-width="4">${dots}</g></svg>
-${BEACHES.map((b) => `<a class="pin" data-beach="${b.slug}" href="/umi/${b.slug}/" style="left:${LABELS[b.slug][1]}%;top:${LABELS[b.slug][2]}%">${LABELS[b.slug][0]}</a>`).join('\n')}
-</div>
+<div class="head"><h1>海の一覧</h1></div>
 <section class="card first" aria-label="日にちとレベル">
 ${days}
 ${levels}
 <h2 id="sum" aria-live="polite">予報を読みこみ中</h2>
 <p class="small"><span id="source">気象庁の予報</span>・<a href="/about/">見かた</a></p>
 </section>
-</div>
 <section class="card" id="liked-card" hidden><h2>お気に入り</h2><ul class="rows" id="liked"></ul></section>
 <div class="lists">
 ${REGIONS.map((name) => `<section class="card"><h2>${name}</h2><ul class="rows">${BEACHES.filter((b) => b.region === name).map(row).join('')}</ul></section>`).join('\n')}
@@ -142,7 +137,7 @@ BEACHES.forEach((b, i) => {
     attrs: ` data-beach="${b.slug}" style="--tone:${b.tone}"`,
     body: `<div class="cover">
 <img src="/img/sea-m.webp" alt="空から見た青い海" style="object-position:${pos};transform-origin:${org}">
-<div class="in"><img class="otter" src="/img/otter-${b.pose}-s.webp" alt="" width="330" height="330">
+<div class="in"><img class="word" src="/img/word-${b.pose}.webp" alt=""><img class="otter" src="/img/otter-${b.pose}-s.webp" alt="" width="330" height="330">
 <div class="place"><p>${b.city}</p><h1${b.name.length > 5 ? ' class="long"' : ''}>${b.name}</h1><div><button type="button" class="glass" id="like" aria-pressed="false">${HEART}お気に入り</button><button type="button" class="glass" id="share">${SHARE}<span>共有</span></button></div></div></div>
 <div class="over">${bar()}</div>
 </div>
@@ -188,7 +183,7 @@ ${gauge}
 <h2>近くの海</h2>
 <ul class="near">${near.map(([d, o]) => `<li><a href="/umi/${o.slug}/"><strong>${o.name}</strong><span>直線で約${Math.max(1, Math.round(d))}km</span>${icon(RIGHT)}</a></li>`).join('')}</ul>
 </section>
-<a class="banner" href="/junbi/"><img src="/img/guide-53.webp" alt="" width="112" height="86" loading="lazy"><span><strong>行く前のじゅんび</strong>今月の服装と持ち物</span>${icon(RIGHT, 24)}</a>
+<a class="banner" href="/junbi/"><img src="/img/guide-53.webp" alt="" width="112" height="86" loading="lazy"><span><strong>行く前の準備</strong>今月の服装と持ち物</span>${icon(RIGHT, 24)}</a>
 <p class="small foot">写真はイメージです。海へ入る前に現地の表示を確認。<br><a href="/about/">出典・見かた</a></p>
 </main>`
   }));
@@ -215,36 +210,28 @@ ${G.map(([id, , lead, steps], i) => `<section class="topic" id="${id}" role="tab
 </section>`).join('\n')}
 <button type="button" class="go" id="next">つぎは「テイクオフ」</button>
 <p class="small foot">はじめての海は、スクールで習うのがいちばん安全です。海の事故は118（海上保安庁）へ。</p>
-<a class="banner" href="/junbi/"><img src="/img/guide-53.webp" alt="" width="112" height="86" loading="lazy"><span><strong>行く前のじゅんび</strong>今月の服装と持ち物</span>${icon(RIGHT, 24)}</a>
+<a class="banner" href="/junbi/"><img src="/img/guide-53.webp" alt="" width="112" height="86" loading="lazy"><span><strong>行く前の準備</strong>今月の服装と持ち物</span>${icon(RIGHT, 24)}</a>
 </main>`
 }));
 
-// ---- じゅんび
-const HEAD = LOGO.slice(LOGO.indexOf('<circle'), LOGO.indexOf('</g>')); // ロゴのラッコの顔を使う
-const suit = ({ arm, leg, boots }) => { // arm / leg は、うでと足をおおう割合
-  const limb = (x1, y1, x2, y2, k, end) => {
-    const mx = x1 + (x2 - x1) * k, my = y1 + (y2 - y1) * k;
-    return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#A9764A" stroke-width="22"></path><path d="M${x1} ${y1}L${px(mx)} ${px(my)}" stroke="#123B50" stroke-width="25"></path>${end ? `<path d="M${px(x1 + (x2 - x1) * .84)} ${px(y1 + (y2 - y1) * .84)}L${x2} ${y2}" stroke="#E98A4B" stroke-width="27"></path>` : ''}`;
-  };
-  return `<svg aria-hidden="true" viewBox="0 0 160 190"><rect width="160" height="190" rx="28" fill="#D9ECF1"></rect><g fill="none" stroke-linecap="round">${limb(54, 98, 24, 124, arm, boots)}${limb(106, 98, 136, 124, arm, boots)}${limb(66, 144, 60, 172, leg, boots)}${limb(94, 144, 100, 172, leg, boots)}</g><rect x="46" y="80" width="68" height="78" rx="32" fill="#123B50"></rect><path d="M62 108C74 114 86 114 98 108" fill="none" stroke="#5CC4DA" stroke-width="5" stroke-linecap="round"></path><g transform="translate(80 58) scale(1.28)">${HEAD}</g></svg>`;
-};
+// ---- 準備
 const WEAR = {
-  semi: { name: 'セミドライ', color: '#123B50', arm: 1, leg: 1, boots: true, text: '水も風も冷たい季節。ブーツとグローブも用意する。' },
-  full: { name: 'フルスーツ', color: '#1C8FAE', arm: 0.96, leg: 0.96, text: '長そで・長ズボン。使える時期がいちばん長い。' },
-  sea: { name: 'シーガル', color: '#7CC7B4', arm: 0.34, leg: 0.96, text: '半そで・長ズボン。水がまだ冷たい時期や、秋に。' },
-  spring: { name: 'スプリング', color: '#F2B441', arm: 0.34, leg: 0.2, text: '半そで・半ズボン。日焼けとけがも防ぐ。' }
+  semi: { name: 'セミドライ', color: '#123B50', text: '水も風も冷たい季節。ブーツとグローブも用意する。' },
+  full: { name: 'フルスーツ', color: '#1C8FAE', text: '長そで・長ズボン。使える時期がいちばん長い。' },
+  sea: { name: 'シーガル', color: '#7CC7B4', text: '半そで・長ズボン。水がまだ冷たい時期や、秋に。' },
+  spring: { name: 'スプリング', color: '#F2B441', text: '半そで・半ズボン。日焼けとけがも防ぐ。' }
 };
 const MONTHS = ['semi', 'semi', 'semi', 'full', 'full', 'sea', 'spring', 'spring', 'sea', 'sea', 'full', 'semi'];
 const PACK = [['board', 'ボードとリーシュ（流れ止め）'], ['wet', 'ウエットスーツか水着'], ['towel', 'タオルと着替え'], ['drink', '飲み物'], ['sun', '日焼け止め'], ['sandal', 'ビーチサンダル'], ['wax', 'ワックス（すべり止め）'], ['tell', '行き先を家族や友だちに伝えた'], ['alert', '警報・注意報を確かめた']];
 const DICT = [['オフショア', '陸から海へ吹く風。波の面が整いやすい。'], ['オンショア', '海から陸へ吹く風。波がくずれやすい。'], ['うねり', '遠くから届く、大きくゆるやかな波。'], ['セット', 'まとまって来る、大きめの波。'], ['アウト', '波がくずれる場所より沖。'], ['インサイド', '波がくずれる場所より岸に近いところ。'], ['ピーク', '波が最初にくずれはじめる場所。'], ['ワイプアウト', '波から落ちること。'], ['リーシュ', 'ボードと足をつなぐひも。'], ['ローカル', 'その海にいつも通う人たち。あいさつを忘れずに。']];
 put('junbi/index.html', page({
-  title: `行く前のじゅんび｜${SITE}`, description: '月ごとのサーフィンの服装、持ち物チェック、海のことば。', script: 'prep',
+  title: `行く前の準備｜${SITE}`, description: '月ごとのサーフィンの服装、持ち物チェック、海のことば。', script: 'prep',
   body: `${bar('/junbi/')}
 <main class="page plain">
-<div class="head"><h1>行く前のじゅんび</h1></div>
+<div class="head"><h1>行く前の準備</h1></div>
 <div class="grid">
 <section class="card"><h2 id="month">今月の服装</h2>
-${Object.entries(WEAR).map(([id, w]) => `<div class="wear" data-wear="${id}" hidden>${suit(w)}<div><strong>${w.name}</strong><p>${w.text}</p></div></div>`).join('\n')}
+${Object.entries(WEAR).map(([id, w]) => `<div class="wear" data-wear="${id}" hidden><img src="/img/wear-${id}.webp" alt="${w.name}を着たラッコ" width="560" height="560"><div><strong>${w.name}</strong><p>${w.text}</p></div></div>`).join('\n')}
 <div class="months" role="group" aria-label="月">${MONTHS.map((m, i) => `<button type="button" data-wear="${m}" style="--c:${WEAR[m].color}" aria-pressed="false" aria-label="${i + 1}月">${i + 1}</button>`).join('')}</div>
 <p class="small">茨城〜静岡の目安です。水温や体感でちがうので、スクールやショップでも確かめてください。</p></section>
 <section class="card"><h2>持ち物チェック</h2>
