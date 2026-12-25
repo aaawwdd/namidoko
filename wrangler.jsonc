@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "namidoko",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page" },
+  // id を書かないと、最初の公開のときに Cloudflare が自動で作る。
+  "kv_namespaces": [{ "binding": "DATA" }],
+  "triggers": { "crons": ["7,37 * * * *"] },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}

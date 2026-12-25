@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../src/index.js';
+import { FORECAST, WARNING } from './sample.js';
+
+function setup({ warning = true } = {}) {
+  const store = {}, calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    const office = String(url).match(/(\d{6})\.json/)?.[1];
+    if (url.includes('/forecast/')) return Response.json(FORECAST[office]);
+    if (url.includes('/warning/')) return warning ? Response.json(WARNING) : new Response('', { status: 500 });
+    return new Response('', { status: 404 });
+  };
+  const env = {
+    DATA: { get: async (k) => JSON.parse(store[k] ?? 'null'), put: async (k, v) => { store[k] = v; } },
+    ASSETS: { fetch: async () => new Response('asset') }
+  };
+  return { env, store, calls, ctx: { waitUntil() {} } };
+}
+const api = new Request('https://x.test/api/forecast');
+
+test('Worker: はじめての呼び出しで読みこみ、次は保存した値を返す', async () => {
+  const { env, ctx, calls } = setup();
+  const data = await (await worker.fetch(api, env, ctx)).json();
+  assert.equal(data.areas.shizuoka_c.days['2026-12-25'].h.max, 3);
+  assert.deepEqual(data.areas.kanagawa_e.warnings.map((w) => w.code), ['15']);
+  const n = calls.length;
+  await worker.fetch(api, env, ctx);
+  assert.equal(calls.length, n);
+});
+test('Worker: 警報が読めないときは null にして、予報は残す', async () => {
+  const { env, ctx } = setup({ warning: false });
+  const data = await (await worker.fetch(api, env, ctx)).json();
+  assert.equal(data.areas.kanagawa_e.warnings, null);
+  assert.ok(data.areas.kanagawa_e.days['2026-12-25']);
+});
+test('Worker: ほかのページは静的ファイルへ渡し、POSTは断る', async () => {
+  const { env, ctx } = setup();
+  assert.equal(await (await worker.fetch(new Request('https://x.test/guide/'), env, ctx)).text(), 'asset');
+  assert.equal((await worker.fetch(new Request(api, { method: 'POST' }), env, ctx)).status, 405);
+});

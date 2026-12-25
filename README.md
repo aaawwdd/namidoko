@@ -1,0 +1,22 @@
+# ナミドコ
+
+きょうとあした、レベルに合うサーフィンの海を見つける日本語サイト。試験公開中。
+
+- 風・波・警報・注意報・潮は、気象庁ホームページの値と予報区をそのまま使う。独自の予報は作らない。
+- 「合う・見送り」の決まりは `public/js/rules.js`。
+- 海の追加は `public/js/beaches.js` と `scripts/build.mjs` の `VIEW`。
+- サイト名は `scripts/build.mjs` の `SITE` だけで変えられる。
+
+## しくみ
+
+`src/index.js`（Cloudflare Workers）が30分ごとに気象庁のデータを読み、KVに1件だけ保存する。ページは `public/` の静的ファイルで、`/api/forecast` を読んで表示する。新しい予報や警報を確認できないときは、おすすめを止める。
+
+```
+npm run build     # ページのHTMLを作り直す
+npm test          # 予報の読み取りと判定のテスト
+npm run preview   # 見本の予報で見た目を確かめる
+```
+
+`main` へ push すると、Cloudflare が自動で公開する。
+
+写真: Nattu Adnan（Unsplash）https://unsplash.com/photos/Ai2TRdvI6gM
