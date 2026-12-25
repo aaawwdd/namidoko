@@ -1,4 +1,4 @@
-import { AREAS, TIDES } from '../public/js/beaches.js';
+import { AREAS, BEACHES } from '../public/js/beaches.js';
 import { jstDate } from '../public/js/rules.js';
 import { parseForecast, parseTide, parseWarnings } from './jma.js';
 
@@ -40,16 +40,26 @@ async function readTide(code, dates, prev, spare) {
   return days;
 }
 
-export async function refresh(env, old, now = Date.now()) {
+// 1回の仕事を軽くするため、県を2つの組に分けて、かわるがわる読む（無料プランは1回のCPUが10ミリ秒まで）。
+const OFFICES = [...new Set(Object.values(AREAS).map((a) => a.office))];
+export const partOf = (id) => OFFICES.indexOf(AREAS[id].office) % 2;
+const idsOf = (part) => Object.keys(AREAS).filter((id) => partOf(id) === part);
+// その組をいちばん長く確かめていない時間（分）。まだ読んでいない海があれば Infinity。
+const age = (data, part, now) => Math.max(...idsOf(part).map((id) => (data?.areas && id in data.areas ? (now - Date.parse(data.areas[id]?.checked ?? data.updated)) / MINUTE : Infinity)));
+
+export async function refresh(env, old, parts = [0, 1], now = Date.now()) {
   const dates = Array.from({ length: 7 }, (_, plus) => jstDate(now, plus)); // 潮は1週間分
+  const ids = parts.flatMap(idsOf), codes = [...new Set(BEACHES.filter((b) => ids.includes(b.area)).map((b) => b.tide))];
   const all = async (keys, read) => Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await read(k)])));
-  const spare = { files: 18 }; // 無料プランは1回に50件まで。予報と警報で約20件使う。
+  const spare = { files: 18 }; // 無料プランは1回に50件まで。予報と警報で最大20件使う。
   const seen = {}, load = (url) => (seen[url] ??= get(url)); // 同じ県の予報は1回だけ読む
   const [areas, tides] = await Promise.all([
-    all(Object.keys(AREAS), (id) => readArea(id, old?.areas?.[id], load)),
-    all(Object.keys(TIDES), (code) => readTide(code, dates, old?.tides?.[code], spare))
+    all(ids, (id) => readArea(id, old?.areas?.[id], load)),
+    all(codes, (code) => readTide(code, dates, old?.tides?.[code], spare))
   ]);
-  const snapshot = { updated: new Date(now).toISOString(), areas, tides };
+  const checked = new Date(now).toISOString();
+  for (const a of Object.values(areas)) if (a) a.checked = checked;
+  const snapshot = { updated: checked, areas: { ...old?.areas, ...areas }, tides: { ...old?.tides, ...tides } };
   // 1つも読めなかったときは保存せず、次の呼び出しでもう一度読む。
   if (Object.values(areas).some(Boolean)) await attempt('save', () => env.DATA.put(KEY, JSON.stringify(snapshot)));
   return snapshot;
@@ -60,13 +70,14 @@ export default {
     if (new URL(request.url).pathname !== '/api/forecast') return env.ASSETS.fetch(request);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     let data = await attempt('read', () => env.DATA.get(KEY, 'json'), null);
-    // 海を増やしたあとは、新しい予報区がまだ入っていないので読み直す。
-    const age = data && Object.keys(AREAS).every((id) => id in data.areas) ? Date.now() - Date.parse(data.updated) : Infinity;
-    if (age > 90 * MINUTE) data = await refresh(env, data);
-    else if (age > 45 * MINUTE) ctx.waitUntil(refresh(env, data));
+    // 決まった時刻の読みこみが止まっていたら、見に来た人の呼び出しで読み直す。
+    const now = Date.now(), old = [0, 1].map((part) => age(data, part, now)), late = [0, 1].filter((p) => old[p] > 90), soon = [0, 1].filter((p) => old[p] > 45);
+    if (late.length) data = await refresh(env, data, late, now);
+    else if (soon.length) ctx.waitUntil(refresh(env, data, soon.slice(0, 1), now));
     return Response.json(data, { headers: { 'Cache-Control': 'public, max-age=300' } });
   },
   async scheduled(controller, env) {
-    await refresh(env, await attempt('read', () => env.DATA.get(KEY, 'json'), null));
+    const part = Math.floor(new Date(controller.scheduledTime).getUTCMinutes() / 15) % 2; // 7分・37分と、22分・52分
+    await refresh(env, await attempt('read', () => env.DATA.get(KEY, 'json'), null), [part]);
   }
 };

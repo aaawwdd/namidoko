@@ -13,7 +13,7 @@
 
 ## しくみ
 
-`src/index.js`（Cloudflare Workers）が30分ごとに気象庁のデータを読み、KVに1件だけ保存する。ページは `public/` の静的ファイルで、`/api/forecast` を読んで表示する。新しい予報や警報を確認できないときは、おすすめを止める。
+`src/index.js`（Cloudflare Workers）が気象庁のデータを読み、KVに1件だけ保存する。県を2つの組に分け、15分ごとにかわるがわる読むので、どの海も30分ごとに新しくなる。ページは `public/` の静的ファイルで、`/api/forecast` を読んで表示する。新しい予報や警報を確認できないときは、おすすめを止める。
 
 ```
 npm run build     # HTMLとCSSを作り直す（元は scripts/。絵を差しかえたときも必ず実行）

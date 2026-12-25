@@ -28,7 +28,7 @@ const strong = () => T('風が強い予報。', '바람이 강할 예보.', 'Str
 
 export function judge(data, beach, level, date, now) {
   const a = data?.areas?.[beach.area], day = a?.days?.[date], label = L(AREAS[beach.area].label);
-  if (!day?.h || !a.warnings || now - Date.parse(a.issued) > STALE || now - Date.parse(data.updated) > UNCHECKED) return { fit: false, why: 'nodata' };
+  if (!day?.h || !a.warnings || now - Date.parse(a.issued) > STALE || now - Date.parse(a.checked ?? data.updated) > UNCHECKED) return { fit: false, why: 'nodata' };
   const base = { beach, area: a, day, label, wave: day.h.max };
   // 注意報はいま出ているものなので、きょうの判定だけに使う。警報はあしたも見送りにする。
   const stop = a.warnings.find((w) => w.stop), care = date === jstDate(now) ? a.warnings[0] : undefined;
