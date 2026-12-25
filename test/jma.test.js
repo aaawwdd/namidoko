@@ -69,3 +69,9 @@ test('判定: 警報の確認が3時間以上止まったら、おすすめを�
   const later = t + 60 * 60e3;
   assert.equal(recommend(s, BEACHES, 1, jstDate(later), later).rest.why, 'nodata');
 });
+test('潮位表: 2026年12月25日の勝浦の行', () => {
+  const line = ' -15  9 42 79111133142140129115103 97101112130146157155140111 75 36  3-18261225ZF 6171431624158' + '9999999'.repeat(2) + '11 7 972345-22' + '9999999'.repeat(2);
+  const t = parseTide(line, 'ZF', '2026-12-25');
+  assert.deepEqual(t.events.map((e) => [e.kind, e.time, e.cm]), [['満潮', '6:17', 143], ['干潮', '11:07', 97], ['満潮', '16:24', 158], ['干潮', '23:45', -22]]);
+  assert.deepEqual([t.hours[0], t.hours[7], t.hours[23]], [-15, 140, -18]);
+});
