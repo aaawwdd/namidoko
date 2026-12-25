@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import worker from '../src/index.js';
 import { FORECAST, WARNING } from './sample.js';
 
+console.error = () => {}; // 読めないときの記録は、テストでは出さない
 function setup({ warning = true } = {}) {
   const store = {}, calls = [];
   globalThis.fetch = async (url) => {
@@ -26,7 +27,7 @@ test('Worker: はじめての呼び出しで読みこみ、次は保存した値
   assert.equal(data.areas.shizuoka_c.days['2026-12-25'].h.max, 3);
   assert.deepEqual(data.areas.kanagawa_e.warnings.map((w) => w.code), ['15']);
   const n = calls.length;
-  assert.equal(calls.filter((u) => u.includes('/forecast/')).length, 4); // 同じ県は1回だけ
+  assert.equal(calls.filter((u) => u.includes('/forecast/')).length, 10); // 同じ県は1回だけ
   await worker.fetch(api, env, ctx);
   assert.equal(calls.length, n);
 });
@@ -34,9 +35,18 @@ test('Worker: 潮のファイルが読めなくても、同じファイルは1�
   const { env, ctx, calls } = setup();
   await worker.fetch(api, env, ctx);
   const files = calls.filter((u) => u.includes('/tide/'));
-  assert.ok(files.length >= 7);
+  assert.ok(files.length >= 13);
   assert.equal(new Set(files).size, files.length);
   assert.ok(calls.length <= 50); // 無料プランの上限
+});
+test('Worker: 海を増やしたあとは、保存した値に新しい予報区がなければ読み直す', async () => {
+  const { env, ctx, calls, store } = setup();
+  await worker.fetch(api, env, ctx);
+  const key = Object.keys(store)[0], saved = JSON.parse(store[key]);
+  delete saved.areas.miyazaki_s; store[key] = JSON.stringify(saved);
+  const n = calls.length, data = await (await worker.fetch(api, env, ctx)).json();
+  assert.ok(calls.length > n);
+  assert.equal(data.areas.miyazaki_s.code, '450010');
 });
 test('Worker: 警報が読めないときは null にして、予報は残す', async () => {
   const { env, ctx } = setup({ warning: false });

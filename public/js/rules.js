@@ -1,5 +1,7 @@
 // だれに合う日かを決める。海ごとの波の高さは計算しない（予報区の発表をそのまま使う）。
 import { AREAS, RANGE } from './beaches.js';
+import { warnName } from './jma-words.js';
+import { L, T } from './lang.js';
 
 export const jstDate = (ms, plus = 0) => new Date(ms + (9 + plus * 24) * 3600e3).toISOString().slice(0, 10);
 
@@ -21,26 +23,29 @@ const HOUR = 3600e3;
 const STALE = 14 * HOUR; // 発表は5時・11時・17時。最長12時間あくので、少し余裕をみる。
 const UNCHECKED = 3 * HOUR; // これより長く確認できていない警報・注意報は信用しない。
 
+const issued = (w) => T(`${warnName(w)}（気象庁発表）。`, `${warnName(w)} (일본 기상청 발표).`, `${warnName(w)} (issued by JMA).`);
+const strong = () => T('風が強い予報。', '바람이 강할 예보.', 'Strong wind is forecast.');
+
 export function judge(data, beach, level, date, now) {
-  const a = data?.areas?.[beach.area], day = a?.days?.[date], label = AREAS[beach.area].label;
+  const a = data?.areas?.[beach.area], day = a?.days?.[date], label = L(AREAS[beach.area].label);
   if (!day?.h || !a.warnings || now - Date.parse(a.issued) > STALE || now - Date.parse(data.updated) > UNCHECKED) return { fit: false, why: 'nodata' };
   const base = { beach, area: a, day, label, wave: day.h.max };
   // 注意報はいま出ているものなので、きょうの判定だけに使う。警報はあしたも見送りにする。
   const stop = a.warnings.find((w) => w.stop), care = date === jstDate(now) ? a.warnings[0] : undefined;
-  if (stop) return { ...base, fit: false, why: 'warning', text: `${stop.name}（気象庁発表）。` };
+  if (stop) return { ...base, fit: false, why: 'warning', text: issued(stop) };
   // 日が暮れたら、きょうの海はすすめない。
   if (date === jstDate(now)) {
     const sunset = sunTimes(beach.at, date)[1];
-    if (now > Date.parse(`${date}T00:00:00+09:00`) + sunset * 60e3) return { ...base, fit: false, why: 'dark', text: `日の入は ${clock(sunset)}。` };
+    if (now > Date.parse(`${date}T00:00:00+09:00`) + sunset * 60e3) return { ...base, fit: false, why: 'dark', text: T(`日の入は ${clock(sunset)}。`, `일몰은 ${clock(sunset)}.`, `Sunset is at ${clock(sunset)}.`) };
   }
-  if (day.w.force === 3) return { ...base, fit: false, why: 'wind', text: '風が非常に強い予報。' };
-  if (level < 2 && care) return { ...base, fit: false, why: 'warning', text: `${care.name}（気象庁発表）。` };
-  if (level < 2 && day.w.force === 2) return { ...base, fit: false, why: 'wind', text: '風が強い予報。' };
+  if (day.w.force === 3) return { ...base, fit: false, why: 'wind', text: T('風が非常に強い予報。', '바람이 매우 강할 예보.', 'Very strong wind is forecast.') };
+  if (level < 2 && care) return { ...base, fit: false, why: 'warning', text: issued(care) };
+  if (level < 2 && day.w.force === 2) return { ...base, fit: false, why: 'wind', text: strong() };
   const [lo, hi] = RANGE[level];
-  if ((level < 2 ? day.h.top : day.h.max) > hi) return { ...base, fit: false, why: 'big', text: `波が${hi}メートルを超える予報。` };
-  if (day.h.max < lo) return { ...base, fit: false, why: 'small', text: `波が${lo}メートルより小さい予報。` };
-  if (!beach.levels.includes(level)) return { ...base, fit: false, why: 'level', text: 'この海は、ほかのレベルの人向け。' };
-  const note = care ? `${care.name}（気象庁発表）。` : day.w.force === 2 ? '風が強い予報。' : day.h.swell ? 'うねりをともなう予報。' : '';
+  if ((level < 2 ? day.h.top : day.h.max) > hi) return { ...base, fit: false, why: 'big', text: T(`波が${hi}メートルを超える予報。`, `파도가 ${hi}미터를 넘을 예보.`, `Waves over ${hi} m are forecast.`) };
+  if (day.h.max < lo) return { ...base, fit: false, why: 'small', text: T(`波が${lo}メートルより小さい予報。`, `파도가 ${lo}미터보다 작을 예보.`, `Waves under ${lo} m are forecast.`) };
+  if (!beach.levels.includes(level)) return { ...base, fit: false, why: 'level', text: T('この海は、ほかのレベルの人向け。', '다른 레벨에 맞는 바다예요.', 'This beach suits other levels.') };
+  const note = care ? issued(care) : day.w.force === 2 ? strong() : day.h.swell ? T('うねりをともなう予報。', '너울이 있을 예보.', 'Swell is forecast.') : '';
   return { ...base, fit: true, note };
 }
 

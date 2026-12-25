@@ -4,8 +4,10 @@
 
 - 風・波・警報・注意報・潮は、気象庁ホームページの値と予報区をそのまま使う。独自の予報は作らない。
 - 「合う・見送り」の決まりは `public/js/rules.js`。
-- 海の追加は `public/js/beaches.js` と、トップの地図の名札の位置（`scripts/build.mjs` の `LABELS`）。
-- サイト名は `scripts/build.mjs` の `SITE` と `scripts/logo.svg`。
+- 海の追加は `public/js/beaches.js` と、トップの地図の名札の位置（`scripts/pages/home.mjs` の `LABELS`）。地図は「関東・静岡」と「愛知〜宮崎」の2まい。
+- サイト名は `scripts/parts.mjs` の `site()` と `scripts/logo.svg`。公開する場所（ドメイン）は同じファイルの `ORIGIN`。
+- ことばは日本語・韓国語（`/ko/`）・英語（`/en/`）。文は `T('日本語', '한국어', 'English')` のように、使う場所にならべて書く。予報文と警報の訳は `public/js/jma-words.js`（知らない言葉があれば訳さず、日本語のまま見せる）。
+- 韓国語の文を足したら `scripts/font-ko.sh` で書体を作り直す。
 - ページ: トップ（地図）、`/umi/`（一覧）、`/umi/◯◯/`（海ごと）、`/guide/`、`/junbi/`（服装・持ち物・ことば）、`/stamp/`（行った海）、`/shindan/`（レベル診断）、`/nami/`（波の高さくらべ）、`/quiz/`、`/about/`。
 - お気に入り・レベル・スタンプは、見ている人のブラウザーの中だけに保存する。位置情報も端末の中だけで使う。
 

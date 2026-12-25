@@ -1,6 +1,8 @@
-import { BEACHES, LEVELS, TIDES } from './beaches.js';
+import { BEACHES, LEVELS } from './beaches.js';
+import { dirName, dirWord, say, warnName } from './jma-words.js';
+import { L, T, lang, to } from './lang.js';
 import { judge } from './rules.js';
-import { $, $$, clock, dayOf, dotDate, heart, highTide, issuedLabel, labelDays, load, minutesNow, segment, stamps, startDay, sunTimes, text, waveLabel } from './data.js';
+import { $, $$, clock, dayLabel, dayOf, dotDate, heart, highTide, issuedLabel, labelDays, load, minutesNow, segment, stamps, startDay, sunTimes, text, waveLabel } from './data.js';
 
 const beach = BEACHES.find((b) => b.slug === document.body.dataset.beach);
 const DEG = Object.fromEntries('北 北北東 北東 東北東 東 東南東 南東 南南東 南 南南西 南西 西南西 西 西北西 北西 北北西'.split(' ').map((d, i) => [d, i * 22.5]));
@@ -11,15 +13,24 @@ const node = (tag, attrs, value) => {
   return el;
 };
 const state = { day: startDay(), data: undefined };
+const kindName = (kind) => (kind === '満潮' ? T('満潮', '만조', 'High') : T('干潮', '간조', 'Low'));
+// 予報の文。日本語でないページでは、訳の下に原文も見せる。
+function said(id, jma) {
+  const el = $(`#${id}`), other = lang() !== 'ja' && jma ? say(jma) : null;
+  el.replaceChildren(other ?? jma ?? '−');
+  if (other || (lang() !== 'ja' && jma)) el.lang = other ? lang() : 'ja';
+  if (other) el.append(Object.assign(document.createElement('small'), { textContent: jma, lang: 'ja' }));
+}
 
 function drawWind(day) {
   const dir = day?.w.dir, arrow = $('#arrow');
   arrow.style.display = dir ? '' : 'none';
-  if (!dir) return text('wind-text', '風の予報を読みこめていません。');
+  if (!dir) return text('wind-text', T('風の予報を読みこめていません。', '바람 예보를 불러오지 못했어요.', 'Wind forecast could not be loaded.'));
   const from = DEG[dir], off = Math.cos((from + 180 - beach.facing) * Math.PI / 180);
   arrow.setAttribute('transform', `translate(160 90) rotate(${from + 90})`);
-  const word = off > 0.5 ? '陸から海へ吹く向き。サーファーは「オフショア」と呼ぶ。' : off < -0.5 ? '海から陸へ吹く向き。サーファーは「オンショア」と呼ぶ。' : '岸に沿って吹く向き。';
-  text('wind-text', `${/ 後 .*の風/.test(day.wind) ? 'はじめの' : ''}${dir}の風は、${word}`);
+  const word = off > 0.5 ? T('陸から海へ吹く向き。サーファーは「オフショア」と呼ぶ。', '육지에서 바다로 불어요. 서퍼들은 ‘오프쇼어’라고 불러요.', 'blows from land to sea. Surfers call this “offshore”.') : off < -0.5 ? T('海から陸へ吹く向き。サーファーは「オンショア」と呼ぶ。', '바다에서 육지로 불어요. 서퍼들은 ‘온쇼어’라고 불러요.', 'blows from sea to land. Surfers call this “onshore”.') : T('岸に沿って吹く向き。', '해안을 따라 불어요.', 'blows along the shore.');
+  const first = / 後 .*の風/.test(day.wind);
+  text('wind-text', T(`${first ? 'はじめの' : ''}${dir}の風は、${word}`, `${first ? '처음 부는 ' : ''}${dirName(dir)}풍은 ${word}`, `The ${first ? 'first ' : ''}${dirWord(dir)} wind ${word}`));
 }
 
 const min = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
@@ -55,7 +66,7 @@ function drawTide(tide, date) {
     svg.append(
       node('path', { d: `M${x} 24V180`, stroke: '#D8452E', 'stroke-width': 2 }),
       node('rect', { x: Math.min(276, Math.max(0, x - 22)), y: 4, width: 44, height: 22, rx: 11, fill: '#D8452E' }),
-      node('text', { x: Math.min(298, Math.max(22, x)), y: 19.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff' }, 'いま')
+      node('text', { x: Math.min(298, Math.max(22, x)), y: 19.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff' }, T('いま', '지금', 'Now'))
     );
   }
   for (const e of tide.events) {
@@ -63,36 +74,36 @@ function drawTide(tide, date) {
     const label = { 'text-anchor': 'middle', x: tx, stroke: '#fff', 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' };
     svg.append(
       node('circle', { cx: x, cy: y, r: 5, fill: '#fff', stroke: beach.tone, 'stroke-width': 3 }),
-      node('text', { ...label, y: up ? y - 30 : y + 22, 'font-size': 12, 'font-weight': 500, fill: '#435A65' }, e.kind),
+      node('text', { ...label, y: up ? y - 30 : y + 22, 'font-size': 12, 'font-weight': 500, fill: '#435A65' }, kindName(e.kind)),
       node('text', { ...label, y: up ? y - 13 : y + 39, 'font-size': 15, 'font-weight': 700, fill: '#0B2430' }, e.time)
     );
   }
-  svg.setAttribute('aria-label', tide.events.map((e) => `${e.kind} ${e.time}`).join('、'));
+  svg.setAttribute('aria-label', tide.events.map((e) => `${kindName(e.kind)} ${e.time}`).join(', '));
 }
 
 function render() {
   const { data } = state;
   if (data === undefined) return;
   const now = Date.now(), date = dayOf(state.day, now), area = data?.areas?.[beach.area], day = area?.days?.[date];
-  text('wind', day?.w.dir ?? '−');
+  text('wind', dirName(day?.w.dir));
   text('wave', day?.h ? waveLabel(day.h) : '−');
   text('tide', highTide(data, beach.tide, date));
-  text('wind-jma', day?.wind ?? '−');
-  text('wave-jma', day?.wave ?? '−');
-  text('issued', area ? `（${issuedLabel(area.issued)}）` : '');
+  said('wind-jma', day?.wind);
+  said('wave-jma', day?.wave);
+  text('issued', area ? T(`（${issuedLabel(area.issued)}）`, ` (${issuedLabel(area.issued)})`, ` (${issuedLabel(area.issued)})`) : '');
   const alerts = $('#alerts');
-  alerts.replaceChildren(...(area?.warnings ?? []).map((w) => Object.assign(document.createElement('li'), { textContent: `${w.name} 発表中`, className: w.stop ? 'stop' : '' })));
+  alerts.replaceChildren(...(area?.warnings ?? []).map((w) => Object.assign(document.createElement('li'), { textContent: T(`${w.name} 発表中`, `${warnName(w)} 발표 중`, `${warnName(w)} in effect`), className: w.stop ? 'stop' : '' })));
   alerts.hidden = !area?.warnings?.length;
   const results = LEVELS.map((_, i) => judge(data, beach, i, date, now));
   $$('.fits li').forEach((li, i) => {
     li.classList.toggle('on', results[i].fit);
-    $('span', li).textContent = results[i].fit ? '合う' : results[i].why === 'nodata' ? '確認中' : '見送り';
+    $('span', li).textContent = results[i].fit ? T('合う', '맞음', 'Good') : results[i].why === 'nodata' ? T('確認中', '확인 중', 'Checking') : T('見送り', '쉬기', 'Skip');
   });
   $('#stopped').hidden = !results.every((r) => r.why === 'nodata');
   const how = $('#how'), top = day?.h ? Math.min(3, Math.max(...day.h.seq)) : 0;
   how.hidden = !top;
-  how.href = `/nami/?h=${top}`;
-  $('span', how).textContent = `波${top}メートルは、どれくらい？`;
+  how.href = to(`/nami/?h=${top}`);
+  $('span', how).textContent = T(`波${top}メートルは、どれくらい？`, `파도 ${top}미터는 어느 정도?`, `How big is a ${top} m wave?`);
   drawWind(day);
   drawWeek(data);
   drawTide(data?.tides?.[beach.tide]?.[date], date);
@@ -106,8 +117,8 @@ function drawWeek(data) {
   const gap = (t) => { const v = [...t.hours, ...t.events.map((e) => e.cm)].filter(Number.isFinite); return v.length ? Math.max(...v) - Math.min(...v) : 0; };
   const most = Math.max(1, ...rows.map(([, t]) => (t ? gap(t) : 0)));
   body.replaceChildren(...rows.map(([date, t], i) => {
-    const d = new Date(`${date}T00:00:00Z`), tr = document.createElement('tr'), cell = (tag, value) => tr.append(Object.assign(document.createElement(tag), { textContent: value }));
-    cell('th', `${d.getUTCDate()}日(${'日月火水木金土'[d.getUTCDay()]})`);
+    const tr = document.createElement('tr'), cell = (tag, value) => tr.append(Object.assign(document.createElement(tag), { textContent: value }));
+    cell('th', dayLabel(date, true));
     for (const kind of ['満潮', '干潮']) cell('td', t?.events.filter((e) => e.kind === kind).map((e) => e.time).join('  ') || '−');
     const bar = document.createElement('td');
     if (t) bar.append(Object.assign(document.createElement('i'), { style: `width:${Math.round(gap(t) / most * 100)}%`, title: `${gap(t)}cm` }));
@@ -122,26 +133,25 @@ const stamp = $('#stamp'), went = $('#went');
 function showStamp(date, press) {
   stamp.hidden = !date;
   went.setAttribute('aria-pressed', Boolean(date));
-  $('span', went).textContent = date ? 'スタンプ帳' : '行った！';
+  $('span', went).textContent = date ? T('スタンプ帳', '스탬프북', 'Stamp book') : T('行った！', '다녀왔어요!', 'I went!');
   if (date) $('.when', stamp).textContent = dotDate(date);
   if (press) { stamp.classList.remove('press'); void stamp.offsetWidth; stamp.classList.add('press'); }
 }
 showStamp(stamps.all()[beach.slug]);
 went.addEventListener('click', () => {
-  if (stamps.all()[beach.slug]) { location.href = '/stamp/'; return; }
+  if (stamps.all()[beach.slug]) { location.href = to('/stamp/'); return; }
   stamps.set(beach.slug, dayOf(0));
   showStamp(dayOf(0), true);
 });
 
-heart($('#like'), beach.slug, beach.name);
+heart($('#like'), beach.slug, L(beach.name));
 $('#share').addEventListener('click', async () => {
   const url = location.origin + location.pathname, label = $('#share span');
   try {
     if (navigator.share) await navigator.share({ title: document.title, url });
-    else { await navigator.clipboard.writeText(url); label.textContent = 'コピーした'; setTimeout(() => { label.textContent = '共有'; }, 1800); }
+    else { await navigator.clipboard.writeText(url); const was = label.textContent; label.textContent = T('コピーした', '복사됨', 'Copied'); setTimeout(() => { label.textContent = was; }, 1800); }
   } catch { /* 共有をやめたとき */ }
 });
 labelDays($('.day'));
 segment($('.day'), state.day, (day) => { state.day = day; render(); });
-text('station', TIDES[beach.tide]);
 load().then((data) => { state.data = data; labelDays($('.day'), data); render(); });
