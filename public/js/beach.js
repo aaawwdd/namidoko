@@ -102,7 +102,8 @@ function render() {
 function drawWeek(data) {
   const days = data?.tides?.[beach.tide] ?? {}, body = $('#week');
   const rows = Array.from({ length: 7 }, (_, i) => dayOf(i)).map((date) => [date, days[date]]);
-  const gap = (t) => { const v = t.events.map((e) => e.cm); return v.length ? Math.max(...v) - Math.min(...v) : 0; };
+  // 干潮が夜中をまたぐ日もあるので、毎時の潮位もあわせて比べる。
+  const gap = (t) => { const v = [...t.hours, ...t.events.map((e) => e.cm)].filter(Number.isFinite); return v.length ? Math.max(...v) - Math.min(...v) : 0; };
   const most = Math.max(1, ...rows.map(([, t]) => (t ? gap(t) : 0)));
   body.replaceChildren(...rows.map(([date, t], i) => {
     const d = new Date(`${date}T00:00:00Z`), tr = document.createElement('tr'), cell = (tag, value) => tr.append(Object.assign(document.createElement(tag), { textContent: value }));
