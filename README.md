@@ -6,7 +6,8 @@
 - 「合う・見送り」の決まりは `public/js/rules.js`。
 - 海の追加は `public/js/beaches.js` と、トップの地図の名札の位置（`scripts/build.mjs` の `LABELS`）。
 - サイト名は `scripts/build.mjs` の `SITE` と `scripts/logo.svg`。
-- ページ: トップ（地図）、`/umi/`（一覧）、`/umi/◯◯/`（海ごと）、`/guide/`、`/junbi/`（服装・持ち物・ことば）、`/about/`。
+- ページ: トップ（地図）、`/umi/`（一覧）、`/umi/◯◯/`（海ごと）、`/guide/`、`/junbi/`（服装・持ち物・ことば）、`/stamp/`（行った海）、`/shindan/`（レベル診断）、`/nami/`（波の高さくらべ）、`/quiz/`、`/about/`。
+- お気に入り・レベル・スタンプは、見ている人のブラウザーの中だけに保存する。位置情報も端末の中だけで使う。
 
 ## しくみ
 

@@ -30,6 +30,14 @@ test('Worker: はじめての呼び出しで読みこみ、次は保存した値
   await worker.fetch(api, env, ctx);
   assert.equal(calls.length, n);
 });
+test('Worker: 潮のファイルが読めなくても、同じファイルは1回しか読みに行かない', async () => {
+  const { env, ctx, calls } = setup();
+  await worker.fetch(api, env, ctx);
+  const files = calls.filter((u) => u.includes('/tide/'));
+  assert.ok(files.length >= 7);
+  assert.equal(new Set(files).size, files.length);
+  assert.ok(calls.length <= 50); // 無料プランの上限
+});
 test('Worker: 警報が読めないときは null にして、予報は残す', async () => {
   const { env, ctx } = setup({ warning: false });
   const data = await (await worker.fetch(api, env, ctx)).json();

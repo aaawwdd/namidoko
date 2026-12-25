@@ -1,7 +1,7 @@
 // ページのHTMLを作る。`npm run build` で public/ に書き出す。
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { AREAS, BEACHES, LEVELS, REGIONS } from '../public/js/beaches.js';
+import { AREAS, BEACHES, HAS, LEVELS, REGIONS, TIDES } from '../public/js/beaches.js';
 
 const SITE = 'ナミドコ'; // サイト名を変えるときは、ここと scripts/logo.svg を直す。
 const PUBLIC = new URL('../public/', import.meta.url);
@@ -16,6 +16,7 @@ const LOGO = read('logo.svg').trim(), COAST = JSON.parse(read('coast.json'));
 const icon = (d, size = 20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"></path></svg>`;
 const RIGHT = 'M7.5 4l6 6l-6 6';
 const HEART = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M12 20.5C5.5 16 3 12.8 3 9.2A4.7 4.7 0 0 1 7.7 4.5C9.5 4.5 11.1 5.4 12 7C12.9 5.4 14.5 4.5 16.3 4.5A4.7 4.7 0 0 1 21 9.2C21 12.8 18.5 16 12 20.5Z"></path></svg>';
+const PIN = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21C7 15.4 5 12.4 5 9.300A7 7 0 0 1 19 9.300C19 12.400 17 15.400 12 21Z"></path><circle cx="12" cy="9.500" r="2.400"></circle></svg>'.replaceAll('00', '');
 const SHARE = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5L16 7.5M6 11H5V20H19V11H18"></path></svg>';
 // レベルごとの波。だんだん高くなる。
 const WAVES = ['M3 14c4-2.6 7-2.6 10 0s6 2.6 10 0 7-2.6 10 0', 'M3 15c4-6.5 8.5-6.5 12-1s6 3.5 9 0 6-4 9 1', 'M2 17C8 17 9.5 5 19 5c5.5 0 9 3 9 6.5-3-3.5-8-2.5-8 1.2 0 3.3 5 4.3 14 4.3', 'M1.5 18C8 18 7.5 2 20 2c7.5 0 12 5 11 10-3.5-5.5-11-4.5-11 1.5 0 3.5 6 4.5 14.5 4.5'];
@@ -25,9 +26,12 @@ const RANGES = ['〜0.5m', '〜1m', '1〜2m', '1.5m〜'];
 const days = `<div class="seg day" style="--n:3" role="group" aria-label="日にち"><i aria-hidden="true"></i>${['きょう', 'あした', 'あさって'].map((d) => `<button type="button" aria-pressed="false">${d}<small></small></button>`).join('')}</div>`;
 const levels = `<div class="seg lv" style="--n:4" role="group" aria-label="レベル"><i aria-hidden="true"></i>${LEVELS.map((l, i) => `<button type="button" aria-pressed="false">${wave(i)}${l}<small>${RANGES[i]}</small></button>`).join('')}</div>`;
 const gauge = '<dl class="gauge num"><div><dt>風</dt><dd id="wind">−</dd></div><div><dt>波</dt><dd><span id="wave">−</span><small>m</small></dd></div><div><dt>満潮</dt><dd id="tide">−</dd></div></dl>';
-const NAV = [['/umi/', '一覧'], ['/guide/', 'ガイド'], ['/junbi/', '準備']];
+const NAV = [['/umi/', '一覧'], ['/guide/', 'ガイド'], ['/junbi/', '準備'], ['/stamp/', 'スタンプ']];
 const bar = (here = '') => `<header class="bar"><a class="home-link" href="/" aria-label="${SITE} トップ">${LOGO}</a><nav aria-label="ページ">${NAV.map(([href, t]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>`;
 const FORECAST = '<link rel="preload" href="/api/forecast" as="fetch" crossorigin>\n';
+
+// 行った海のスタンプ。名前は円にそって並べる。
+const stampArt = (b) => `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="arc-${b.slug}" d="M33 100A67 67 0 0 1 167 100"></path></defs><circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="6"></circle><circle cx="100" cy="100" r="56" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.500" stroke-dasharray="3 7" stroke-linecap="round"></circle><text font-size="${b.name.length > 5 ? 18 : 22}" font-weight="900" fill="currentColor" letter-spacing="${b.name.length > 5 ? 1 : 3}"><textPath href="#arc-${b.slug}" startOffset="50%" text-anchor="middle">${b.name}</textPath></text><image href="/img/mini-${b.pose}.webp" x="52" y="50" width="96" height="96"></image><text class="when" x="100" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor"></text></svg>`.replace('2.500', '2.5');
 
 const page = ({ title, description, tone = '#0C627C', body, attrs = '', script, preload = '' }) => `<!doctype html>
 <html lang="ja">
@@ -53,6 +57,8 @@ ${body}
 </body>
 </html>
 `;
+
+const link = (href, t) => `<a href="${href}" rel="noopener">${t}</a>`;
 
 // ---- トップ（地図）
 const LABELS = { // 地図の名札: 名前、位置（%）、ラッコが立つ側
@@ -84,7 +90,7 @@ ${BEACHES.map((b) => { const [name, x, y, side] = LABELS[b.slug]; return `<butto
 </div>
 <div class="rain" aria-hidden="true"></div>
 <div class="over">${bar()}</div>
-<div class="trial">試験公開中</div>
+<div class="trial"><a href="/shindan/">レベル診断</a>試験公開中</div>
 </section>
 <section class="sheet" aria-label="海をえらぶ">
 ${days}
@@ -111,6 +117,12 @@ ${levels}
 <h2 id="sum" aria-live="polite">予報を読みこみ中</h2>
 <p class="small"><span id="source">気象庁の予報</span>・<a href="/about/">見かた</a></p>
 </section>
+<section class="card"><h2>条件でさがす</h2>
+<div class="chips" role="group" aria-label="条件"><button type="button" data-has="fit" aria-pressed="false">合う海だけ</button>${Object.entries(HAS).map(([id, t]) => `<button type="button" data-has="${id}" aria-pressed="false">${t}</button>`).join('')}</div>
+<button type="button" class="sort" id="sort" aria-pressed="false">${PIN}いる場所から近い順</button>
+<p class="small" id="note" role="status"></p></section>
+<p class="none" id="none" hidden>この条件に合う海は、まだありません。</p>
+<section class="card" hidden><h2>近い順</h2><ul class="rows" id="near"></ul></section>
 <section class="card" id="liked-card" hidden><h2>お気に入り</h2><ul class="rows" id="liked"></ul></section>
 <div class="lists">
 ${REGIONS.map((name) => `<section class="card"><h2>${name}</h2><ul class="rows">${BEACHES.filter((b) => b.region === name).map(row).join('')}</ul></section>`).join('\n')}
@@ -138,7 +150,7 @@ BEACHES.forEach((b, i) => {
     body: `<div class="cover">
 <img src="/img/sea-m.webp" alt="空から見た青い海" style="object-position:${pos};transform-origin:${org}">
 <div class="in"><img class="word" src="/img/word-${b.pose}.webp" alt=""><img class="otter" src="/img/otter-${b.pose}-s.webp" alt="" width="330" height="330">
-<div class="place"><p>${b.city}</p><h1${b.name.length > 5 ? ' class="long"' : ''}>${b.name}</h1><div><button type="button" class="glass" id="like" aria-pressed="false">${HEART}お気に入り</button><button type="button" class="glass" id="share">${SHARE}<span>共有</span></button></div></div></div>
+<div class="place"><p>${b.city}</p><h1${b.name.length > 5 ? ' class="long"' : ''}>${b.name}</h1><div><button type="button" class="glass" id="like" aria-pressed="false">${HEART}お気に入り</button><button type="button" class="glass" id="went" aria-pressed="false"><span>行った！</span></button><button type="button" class="glass" id="share">${SHARE}<span>共有</span></button></div></div><div class="stamp" id="stamp" hidden>${stampArt(b)}</div></div>
 <div class="over">${bar()}</div>
 </div>
 <main class="page">
@@ -147,6 +159,7 @@ ${days}
 ${gauge}
 <ul class="alerts" id="alerts" aria-label="発表中の警報・注意報" hidden></ul>
 <dl class="words-jma"><div><dt>風</dt><dd id="wind-jma">−</dd></div><div><dt>波</dt><dd id="wave-jma">−</dd></div></dl>
+<a class="how" id="how" href="/nami/" hidden>${wave(2)}<span></span>${icon(RIGHT)}</a>
 <p class="small">気象庁の予報・${label}<span id="issued"></span><br>${label}の沿岸全体の予報です。この海の波とは、ちがうことがあります。</p>
 </section>
 <section class="card">
@@ -168,6 +181,11 @@ ${gauge}
 <p class="small">潮は気象庁の潮位表・<span id="station"></span>。日の出と日の入は計算した時刻。</p>
 </section>
 </div>
+<section class="card">
+<h2>1週間の潮</h2>
+<table class="week num"><thead><tr><th>日</th><th>満潮</th><th>干潮</th><th>潮の差</th></tr></thead><tbody id="week"></tbody></table>
+<p class="small">気象庁の潮位表・${TIDES[b.tide]}。差が大きい日ほど、流れも強くなりやすい。</p>
+</section>
 <div class="grid">
 <section class="card">
 <h2>この海のこと</h2>
@@ -188,6 +206,12 @@ ${gauge}
 </main>`
   }));
 });
+
+const tile = (href, img, t, sub) => `<a class="tile" href="${href}"><img src="/img/${img}" alt="" width="560" height="560" loading="lazy"><strong>${t}</strong><span>${sub}</span></a>`;
+const TILES = {
+  quiz: tile('/quiz/', 'free-think.webp', '海のルールクイズ', '10問でうでだめし'), wave: tile('/nami/', 'free-hello.webp', '波の高さくらべ', '1mってどれくらい？'),
+  level: tile('/shindan/', 'free-joy.webp', 'レベル診断', '質問に答えるだけ'), stamp: tile('/stamp/', 'wear-spring.webp', 'スタンプ帳', '行った海をあつめる')
+};
 
 // ---- ガイド
 const G = [
@@ -210,7 +234,8 @@ ${G.map(([id, , lead, steps], i) => `<section class="topic" id="${id}" role="tab
 </section>`).join('\n')}
 <button type="button" class="go" id="next">つぎは「テイクオフ」</button>
 <p class="small foot">はじめての海は、スクールで習うのがいちばん安全です。海の事故は118（海上保安庁）へ。</p>
-<a class="banner" href="/junbi/"><img src="/img/guide-53.webp" alt="" width="112" height="86" loading="lazy"><span><strong>行く前の準備</strong>今月の服装と持ち物</span>${icon(RIGHT, 24)}</a>
+<h2 class="more">あそんで覚える</h2>
+<div class="tiles">${TILES.quiz}${TILES.wave}${TILES.level}${TILES.stamp}</div>
 </main>`
 }));
 
@@ -243,8 +268,93 @@ ${Object.entries(WEAR).map(([id, w]) => `<div class="wear" data-wear="${id}" hid
 </main>`
 }));
 
+// ---- レベル診断
+put('shindan/index.html', page({
+  title: `レベル診断｜${SITE}`, description: '質問に答えるだけで、自分に合う波の高さがわかる。', script: 'check',
+  body: `${bar()}
+<main class="page plain text">
+<div class="head"><h1>レベル診断</h1></div>
+<section class="card play" id="ask" aria-live="polite">
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<img class="face" src="/img/free-think.webp" alt="考えるラッコ" width="560" height="560">
+<h2 id="q"></h2><p class="small" id="hint"></p>
+<div class="acts"><button type="button" class="go" id="yes">できる</button><button type="button" class="go sub" id="no">まだ</button></div>
+</section>
+<section class="card play" id="result" hidden>
+<img class="face" src="/img/free-joy.webp" alt="両手をあげてよろこぶラッコ" width="560" height="560">
+<p class="lead">あなたに合うのは</p><h2 class="big-word" id="level" tabindex="-1"></h2>
+<div class="reach">${LEVELS.map((_, i) => `<span data-level="${i}">${wave(i)}${['波 0.5メートルまで', '波 1メートルまで', '波 1〜2メートル', '波 1.5〜3メートル'][i]}</span>`).join('')}</div>
+<p id="about"></p>
+<div class="acts"><a class="go" href="/">地図で海をさがす</a><button type="button" class="go sub" id="again">もう一度</button></div>
+<p class="small">目安です。まようときは、下のレベルをえらんでください。</p>
+</section>
+</main>`
+}));
+
+// ---- 波の高さくらべ。1メートルを 48 として描く。
+const M = 48, GROUND = 232;
+const person = (x, h, body) => `<g transform="translate(${x} ${GROUND})">${body}</g>`;
+const ADULT = '<circle cx="0" cy="-75" r="7"></circle><path d="M0 -61V-36" stroke-width="15"></path><path d="M-4 -34V-3M4 -34V-3" stroke-width="6.5"></path><path d="M-9 -61L-13 -38M9 -61L13 -38" stroke-width="5"></path>';
+const levelLine = (m) => `<path d="M0 ${GROUND - m * M}H360" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" opacity=".85"></path><text x="352" y="${GROUND - m * M - 5}" text-anchor="end" font-size="12" font-weight="700" fill="#fff">${m}m</text>`;
+put('nami/index.html', page({
+  title: `波の高さくらべ｜${SITE}`, description: '0.5メートルから3メートルの波を、大人やラッコとくらべて見る。', script: 'wave',
+  body: `${bar()}
+<main class="page plain text">
+<div class="head"><h1>波の高さくらべ</h1></div>
+<section class="card">
+<div class="scene"><svg viewBox="0 0 360 260" role="img" aria-label="大人とラッコと波の高さをくらべる絵">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5DB7D6"></stop><stop offset="1" stop-color="#BFE6EF"></stop></linearGradient><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BA9C4"></stop><stop offset="1" stop-color="#0B5F80"></stop></linearGradient></defs>
+<rect width="360" height="260" fill="url(#sky)"></rect>${[1, 2, 3, 4].map(levelLine).join('')}
+<g class="surf"><path d="M330 0C292 0 262 -10 236 -34C206 -62 190 -100 142 -100C104 -100 84 -76 82 -48C92 -66 112 -72 126 -62C146 -48 132 -14 84 -5C56 0 30 0 0 0Z" fill="url(#water)"></path><path d="M126 -62C146 -48 132 -14 84 -5C100 -22 108 -44 126 -62Z" fill="#083F57" opacity=".35"></path><path d="M238 -30C210 -58 190 -88 150 -90M214 -26C196 -44 184 -62 160 -70M190 -14C176 -28 170 -40 156 -48" fill="none" stroke="#9ADDEA" stroke-width="3.5" stroke-linecap="round" opacity=".7"></path><g fill="#fff"><path d="M142 -104C102 -104 78 -80 76 -44C74 -36 86 -34 90 -44C98 -66 114 -74 130 -66C126 -78 134 -84 146 -84C166 -84 182 -76 196 -62C184 -86 168 -104 142 -104Z"></path><circle cx="78" cy="-42" r="9"></circle><circle cx="68" cy="-34" r="6"></circle><circle cx="86" cy="-32" r="6.5"></circle><circle cx="74" cy="-22" r="4"></circle><circle cx="60" cy="-22" r="3"></circle><path d="M0 0C18 -12 32 -4 44 -10C60 -18 72 -4 88 -10C100 -14 108 -4 122 0Z"></path></g></g>
+<rect y="${GROUND}" width="360" height="28" fill="#0B5F80"></rect><path d="M0 ${GROUND + 2}C30 ${GROUND - 4} 60 ${GROUND + 8} 90 ${GROUND + 2}S150 ${GROUND - 4} 180 ${GROUND + 2}S240 ${GROUND + 8} 270 ${GROUND + 2}S330 ${GROUND - 4} 360 ${GROUND + 2}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"></path>
+<g class="tall"><path d="M150 ${GROUND}H352" stroke="#FFD766" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"></path></g>
+<g fill="#0B2430" stroke="#0B2430" stroke-linecap="round" stroke-linejoin="round">${person(36, 1.7, ADULT)}</g><image href="/img/free-hello.webp" x="54" y="${GROUND - 51}" width="60" height="60"></image>
+<g font-size="12" font-weight="700" text-anchor="middle" fill="#fff"><text x="34" y="253">大人 1.7m</text><text x="92" y="253">ラッコ 1m</text></g>
+</svg></div>
+<div class="read" aria-live="polite"><strong class="num"><span id="meters"></span><small>メートル</small></strong><div><b id="like"></b><p class="small" id="note"></p></div></div>
+<input type="range" id="height" min="0.5" max="3" step="0.5" value="1" aria-label="波の高さ">
+<div class="ticks">${[0.5, 1, 1.5, 2, 2.5, 3].map((h) => `<button type="button" data-h="${h}">${h}</button>`).join('')}</div>
+</section>
+<section class="card"><h2>だれに合う高さ？</h2><ul class="fits">${LEVELS.map((l, k) => `<li>${wave(k)}${l}<span>−</span></li>`).join('')}</ul></section>
+<section class="card"><h2>予報より大きい波も来る</h2><p>予報の高さは、大きいほうから3分の1の波をならした値。100の波に1つ（およそ10〜20分に1回）は、約1.5倍の波が来ます。いまの高さなら <strong id="peak"></strong>。黄色い点線がその高さです。</p><p class="small">出典：気象庁ホームページ ${link('https://www.data.jma.go.jp/kaiyou/db/wave/comment/elmknwl.html', '有義波とは')}</p></section>
+</main>`
+}));
+
+// ---- クイズ
+put('quiz/index.html', page({
+  title: `海のルールクイズ｜${SITE}`, description: 'サーフィンのルールと海の安全を、10問のクイズで覚える。', script: 'quiz',
+  body: `${bar()}
+<main class="page plain text">
+<div class="head"><h1>海のルールクイズ</h1></div>
+<section class="card play" id="play">
+<div class="track"><i></i></div><p class="small num" id="no"></p>
+<div class="faces"><img class="face" data-face="think" src="/img/free-think.webp" alt="" width="560" height="560"><img class="face" data-face="joy" src="/img/free-joy.webp" alt="" width="560" height="560" hidden></div>
+<h2 id="q"></h2>
+<div class="options" id="options"></div>
+<div class="answer" id="answer" aria-live="polite" hidden><strong id="mark"></strong><p id="why"></p><button type="button" class="go" id="next"></button></div>
+</section>
+<section class="card play" id="result" hidden>
+<img class="face" src="/img/free-joy.webp" alt="両手をあげてよろこぶラッコ" width="560" height="560">
+<p class="lead">10問中</p><h2 class="big-word num"><span id="score"></span>問 正解</h2>
+<h2 id="title"></h2><p id="about"></p>
+<div class="acts"><a class="go" href="/guide/#rules">ルールを絵で見る</a><button type="button" class="go sub" id="again">もう一度</button></div>
+</section>
+</main>`
+}));
+
+// ---- スタンプ帳
+put('stamp/index.html', page({
+  title: `スタンプ帳｜${SITE}`, description: '行った海のスタンプをあつめる。', script: 'stamp',
+  body: `${bar('/stamp/')}
+<main class="page plain">
+<div class="head"><h1>スタンプ帳</h1></div>
+<section class="card count-card"><div><strong class="num"><span id="got">0</span><small> / ${BEACHES.length}</small></strong><b id="rank"></b></div><div class="track"><i></i></div><p class="small" id="hint"></p></section>
+<section class="card"><ul class="book">${BEACHES.map((b) => `<li data-beach="${b.slug}" style="--tone:${b.tone}"><a href="/umi/${b.slug}/" aria-label="${b.name}"><span class="stamp">${stampArt(b)}</span></a><button type="button" hidden aria-label="${b.name}のスタンプを消す">消す</button></li>`).join('')}</ul></section>
+<p class="small foot">スタンプは、このブラウザーの中だけに残ります。</p>
+</main>`
+}));
+
 // ---- 出典・見かた
-const link = (href, t) => `<a href="${href}" rel="noopener">${t}</a>`;
 put('about/index.html', page({
   title: `出典・見かた｜${SITE}`, description: '予報の出典と、海をえらぶ決まり。',
   body: `${bar()}
@@ -274,7 +384,7 @@ put('about/index.html', page({
 <li>ラッコの絵とロゴ：${SITE}のオリジナル。文字は Cherry Bomb One（SIL Open Font License）をもとに作りました。</li>
 <li>地図の海岸線：Natural Earth（パブリックドメイン）。位置はおおよそです。</li>
 </ul></section>
-<section class="card"><h2>保存する情報</h2><p>えらんだレベル、お気に入り、持ち物のチェックを、お使いのブラウザーの中だけに保存します。</p></section>
+<section class="card"><h2>保存する情報</h2><p>えらんだレベル、お気に入り、スタンプ、持ち物のチェックを、お使いのブラウザーの中だけに保存します。「近い順」で使う位置も、端末の中で計算するだけで、どこにも送りません。</p></section>
 </main>`
 }));
 

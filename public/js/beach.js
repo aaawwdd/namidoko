@@ -1,6 +1,6 @@
 import { BEACHES, LEVELS, TIDES } from './beaches.js';
 import { judge } from './rules.js';
-import { $, $$, clock, dayOf, heart, highTide, issuedLabel, labelDays, load, minutesNow, segment, startDay, sunTimes, text, waveLabel } from './data.js';
+import { $, $$, clock, dayOf, dotDate, heart, highTide, issuedLabel, labelDays, load, minutesNow, segment, stamps, startDay, sunTimes, text, waveLabel } from './data.js';
 
 const beach = BEACHES.find((b) => b.slug === document.body.dataset.beach);
 const DEG = Object.fromEntries('北 北北東 北東 東北東 東 東南東 南東 南南東 南 南南西 南西 西南西 西 西北西 北西 北北西'.split(' ').map((d, i) => [d, i * 22.5]));
@@ -89,9 +89,48 @@ function render() {
     $('span', li).textContent = results[i].fit ? '合う' : results[i].why === 'nodata' ? '確認中' : '見送り';
   });
   $('#stopped').hidden = !results.every((r) => r.why === 'nodata');
+  const how = $('#how'), top = day?.h ? Math.min(3, Math.max(...day.h.seq)) : 0;
+  how.hidden = !top;
+  how.href = `/nami/?h=${top}`;
+  $('span', how).textContent = `波${top}メートルは、どれくらい？`;
   drawWind(day);
+  drawWeek(data);
   drawTide(data?.tides?.[beach.tide]?.[date], date);
 }
+
+// 1週間の潮
+function drawWeek(data) {
+  const days = data?.tides?.[beach.tide] ?? {}, body = $('#week');
+  const rows = Array.from({ length: 7 }, (_, i) => dayOf(i)).map((date) => [date, days[date]]);
+  const gap = (t) => { const v = t.events.map((e) => e.cm); return v.length ? Math.max(...v) - Math.min(...v) : 0; };
+  const most = Math.max(1, ...rows.map(([, t]) => (t ? gap(t) : 0)));
+  body.replaceChildren(...rows.map(([date, t], i) => {
+    const d = new Date(`${date}T00:00:00Z`), tr = document.createElement('tr'), cell = (tag, value) => tr.append(Object.assign(document.createElement(tag), { textContent: value }));
+    cell('th', `${d.getUTCDate()}日(${'日月火水木金土'[d.getUTCDay()]})`);
+    for (const kind of ['満潮', '干潮']) cell('td', t?.events.filter((e) => e.kind === kind).map((e) => e.time).join('  ') || '−');
+    const bar = document.createElement('td');
+    if (t) bar.append(Object.assign(document.createElement('i'), { style: `width:${Math.round(gap(t) / most * 100)}%`, title: `${gap(t)}cm` }));
+    tr.append(bar);
+    if (i === state.day) tr.className = 'now';
+    return tr;
+  }));
+}
+
+// スタンプ
+const stamp = $('#stamp'), went = $('#went');
+function showStamp(date, press) {
+  stamp.hidden = !date;
+  went.setAttribute('aria-pressed', Boolean(date));
+  $('span', went).textContent = date ? 'スタンプ帳' : '行った！';
+  if (date) $('.when', stamp).textContent = dotDate(date);
+  if (press) { stamp.classList.remove('press'); void stamp.offsetWidth; stamp.classList.add('press'); }
+}
+showStamp(stamps.all()[beach.slug]);
+went.addEventListener('click', () => {
+  if (stamps.all()[beach.slug]) { location.href = '/stamp/'; return; }
+  stamps.set(beach.slug, dayOf(0));
+  showStamp(dayOf(0), true);
+});
 
 heart($('#like'), beach.slug, beach.name);
 $('#share').addEventListener('click', async () => {

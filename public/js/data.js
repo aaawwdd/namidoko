@@ -54,6 +54,13 @@ export const favorites = {
     return on;
   }
 };
+// 行った海のスタンプ。{ 海: 日付 }
+export const stamps = {
+  all: () => { const v = store.get('stamps', {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; },
+  set(slug, date) { const all = stamps.all(); if (date) all[slug] = date; else delete all[slug]; store.set('stamps', all); }
+};
+export const dotDate = (date) => date.split('-').map(Number).join('.');
+
 export function heart(button, slug, name) {
   const show = (on) => {
     button.setAttribute('aria-pressed', on);

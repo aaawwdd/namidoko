@@ -32,15 +32,15 @@ async function readTide(code, dates, prev = {}) {
   for (const date of dates) {
     const year = date.slice(0, 4);
     days[date] = prev[date] ?? await attempt(`tide ${code} ${date}`, async () => {
-      files[year] ??= await get(`https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/${year}/${code}.txt`, 'text');
-      return parseTide(files[year], code, date);
+      files[year] ??= get(`https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/${year}/${code}.txt`, 'text');
+      return parseTide(await files[year], code, date); // 読めない年のファイルも、1回だけ読みに行く
     }, null);
   }
   return days;
 }
 
 export async function refresh(env, old, now = Date.now()) {
-  const dates = [0, 1, 2].map((plus) => jstDate(now, plus));
+  const dates = Array.from({ length: 7 }, (_, plus) => jstDate(now, plus)); // 潮は1週間分
   const all = async (keys, read) => Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await read(k)])));
   const seen = {}, load = (url) => (seen[url] ??= get(url)); // 同じ県の予報は1回だけ読む
   const [areas, tides] = await Promise.all([
