@@ -13,7 +13,7 @@
 `src/index.js`（Cloudflare Workers）が30分ごとに気象庁のデータを読み、KVに1件だけ保存する。ページは `public/` の静的ファイルで、`/api/forecast` を読んで表示する。新しい予報や警報を確認できないときは、おすすめを止める。
 
 ```
-npm run build     # ページのHTMLを作り直す
+npm run build     # HTMLとCSSを作り直す（元は scripts/。絵を差しかえたときも必ず実行）
 npm test          # 予報の読み取りと判定のテスト
 npm run preview   # 見本の予報で見た目を確かめる
 ```

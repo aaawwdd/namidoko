@@ -40,7 +40,7 @@ async function readTide(code, dates, prev = {}) {
 }
 
 export async function refresh(env, old, now = Date.now()) {
-  const dates = [jstDate(now), jstDate(now, 1)];
+  const dates = [0, 1, 2].map((plus) => jstDate(now, plus));
   const all = async (keys, read) => Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await read(k)])));
   const seen = {}, load = (url) => (seen[url] ??= get(url)); // 同じ県の予報は1回だけ読む
   const [areas, tides] = await Promise.all([

@@ -66,8 +66,10 @@ setInterval(() => load().then(update), 15 * 60e3);
 
 // ほかのポーズは、最初の画面が出たあとで用意する。
 addEventListener('load', () => setTimeout(() => {
-  for (const img of heroes) if (img.dataset.src) new Image().src = img.dataset.src;
-  for (const id of [...SCENES, 'suya']) new Image().src = `/img/word-${id}.webp`;
+  for (const { dataset } of heroes) {
+    if (dataset.src) new Image().src = dataset.src;
+    new Image().src = dataset.word;
+  }
 }, 1200));
 
 // 左右スワイプでレベルを変える。

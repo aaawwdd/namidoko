@@ -1,11 +1,16 @@
 // ページのHTMLを作る。`npm run build` で public/ に書き出す。
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { AREAS, BEACHES, LEVELS, REGIONS } from '../public/js/beaches.js';
 
 const SITE = 'ナミドコ'; // サイト名を変えるときは、ここと scripts/logo.svg を直す。
 const PUBLIC = new URL('../public/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
-const put = (path, html) => { const f = new URL(path, PUBLIC); mkdirSync(new URL('.', f), { recursive: true }); writeFileSync(f, html); };
+// 画像のURLに中身の印（?v=…）を付ける。絵を差しかえると、見ている人にもすぐ届く。
+const marks = {};
+const mark = (file) => (marks[file] ??= createHash('sha256').update(readFileSync(new URL(`img/${file}`, PUBLIC))).digest('hex').slice(0, 8));
+const stamp = (body) => body.replace(/\/img\/([\w-]+\.(?:webp|png))/g, (_, file) => `/img/${file}?v=${mark(file)}`);
+const put = (path, body) => { const f = new URL(path, PUBLIC); mkdirSync(new URL('.', f), { recursive: true }); writeFileSync(f, stamp(body)); };
 const LOGO = read('logo.svg').trim(), COAST = JSON.parse(read('coast.json'));
 
 const icon = (d, size = 20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"></path></svg>`;
@@ -69,7 +74,7 @@ put('index.html', page({
 <div class="layer" aria-hidden="true" style="opacity:.3"><div class="words mid">${words}</div></div>
 <div class="layer" aria-hidden="true"><div class="words mid surge">${words}</div></div>
 <div class="layer"><div class="hero mid">
-${poses.map(([id, alt]) => `<img data-pose="${id}" data-src="/img/otter-${id}.webp" alt="${alt}" hidden>`).join('\n')}
+${poses.map(([id, alt]) => `<img data-pose="${id}" data-src="/img/otter-${id}.webp" data-word="/img/word-${id}.webp" alt="${alt}" hidden>`).join('\n')}
 </div></div>
 </main>
 <section class="sheet" aria-label="海をえらぶ">
@@ -289,6 +294,7 @@ put('404.html', page({
   title: `ページが見つかりません｜${SITE}`, description: 'ページが見つかりません。',
   body: `${bar()}<main class="page plain text"><div class="head"><h1>この波は、もうない。</h1></div><section class="card"><p>ページが見つかりません。移動したか、なくなったようです。</p></section></main>`
 }));
+put('css/site.css', read('site.css'));
 put('manifest.webmanifest', JSON.stringify({
   name: SITE, short_name: SITE, description: 'レベルに合うサーフィンの海を見つける', lang: 'ja', start_url: '/', display: 'standalone', background_color: '#0E7A9B', theme_color: '#0A506E',
   icons: [192, 512].map((n) => ({ src: `/img/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any maskable' }))
