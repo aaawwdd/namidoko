@@ -1,0 +1,24 @@
+{
+  "name": "ナミドコ",
+  "short_name": "ナミドコ",
+  "description": "レベルに合うサーフィンの海を見つける",
+  "lang": "ja",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E7A9B",
+  "theme_color": "#0A506E",
+  "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -43,7 +43,7 @@ test('潮位表: 満潮と干潮を時刻順に', () => {
   assert.equal(parseTide(line, 'D8', '2027-01-02'), null);
 });
 test('判定: 注意報ではじめて・初級を外し、警報なら全員外す', () => {
-  const now = Date.parse('2026-12-25T07:00:00+09:00'), day = jstDate(now, 1), k = BEACHES[0];
+  const now = Date.parse('2026-12-25T07:00:00+09:00'), day = jstDate(now, 1), k = BEACHES.find((b) => b.slug === 'kugenuma');
   const s = snapshot({ wave: '１メートル', wind: '北の風' });
   assert.equal(judge(s, k, 1, day, now).fit, true);
   assert.equal(judge(s, k, 0, day, now).why, 'big');

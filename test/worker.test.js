@@ -26,6 +26,7 @@ test('Worker: はじめての呼び出しで読みこみ、次は保存した値
   assert.equal(data.areas.shizuoka_c.days['2026-12-25'].h.max, 3);
   assert.deepEqual(data.areas.kanagawa_e.warnings.map((w) => w.code), ['15']);
   const n = calls.length;
+  assert.equal(calls.filter((u) => u.includes('/forecast/')).length, 4); // 同じ県は1回だけ
   await worker.fetch(api, env, ctx);
   assert.equal(calls.length, n);
 });

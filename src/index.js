@@ -2,7 +2,7 @@ import { AREAS, TIDES } from '../public/js/beaches.js';
 import { jstDate } from '../public/js/rules.js';
 import { parseForecast, parseTide, parseWarnings } from './jma.js';
 
-const KEY = 'snapshot';
+const KEY = 'snapshot-2'; // 海を増やして形が変わったら、番号を上げる。
 const MINUTE = 60e3;
 
 async function get(url, as = 'json') {
@@ -18,12 +18,12 @@ async function attempt(source, job, fallback) {
   }
 }
 
-async function readArea(id, prev) {
+async function readArea(id, prev, load) {
   const a = AREAS[id], base = 'https://www.jma.go.jp/bosai';
-  const forecast = await attempt(`forecast ${id}`, async () => parseForecast(await get(`${base}/forecast/data/forecast/${a.office}.json`), a.name), prev);
+  const forecast = await attempt(`forecast ${id}`, async () => parseForecast(await load(`${base}/forecast/data/forecast/${a.office}.json`), a.name), prev);
   if (!forecast) return null;
   // 警報・注意報が読めなかったときは null。画面では「おすすめ」を止める。
-  const warnings = await attempt(`warning ${id}`, async () => parseWarnings(await get(`${base}/warning/data/r8/${a.office}.json`), forecast.code), null);
+  const warnings = await attempt(`warning ${id}`, async () => parseWarnings(await load(`${base}/warning/data/r8/${a.office}.json`), forecast.code), null);
   return { code: forecast.code, issued: forecast.issued, days: forecast.days, warnings };
 }
 
@@ -42,8 +42,9 @@ async function readTide(code, dates, prev = {}) {
 export async function refresh(env, old, now = Date.now()) {
   const dates = [jstDate(now), jstDate(now, 1)];
   const all = async (keys, read) => Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await read(k)])));
+  const seen = {}, load = (url) => (seen[url] ??= get(url)); // 同じ県の予報は1回だけ読む
   const [areas, tides] = await Promise.all([
-    all(Object.keys(AREAS), (id) => readArea(id, old?.areas?.[id])),
+    all(Object.keys(AREAS), (id) => readArea(id, old?.areas?.[id], load)),
     all(Object.keys(TIDES), (code) => readTide(code, dates, old?.tides?.[code]))
   ]);
   const snapshot = { updated: new Date(now).toISOString(), areas, tides };

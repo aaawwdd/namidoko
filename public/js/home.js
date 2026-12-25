@@ -1,13 +1,10 @@
 import { BEACHES, LEVELS } from './beaches.js';
 import { recommend } from './rules.js';
-import { $, $$, dayOf, highTide, issuedLabel, labelDays, load, segment, startDay, waveLabel } from './data.js';
+import { $, $$, DAYS, dayOf, heart, highTide, issuedLabel, labelDays, load, segment, startDay, startLevel, store, text, waveLabel } from './data.js';
 
-const SCENES = ['puka', 'sui', 'nori', 'gan'];
+const SCENES = ['puka', 'sui', 'nori', 'gan'], WORDS = ['きょう', 'あした', 'あさって'];
 const home = $('.home'), heroes = $$('.hero img'), surge = $('.surge');
-const state = { day: startDay(), level: 2, pick: 0, data: undefined };
-try { const v = Number(localStorage.getItem('level') ?? 2); if (v in LEVELS) state.level = v; } catch { /* 保存できない環境では既定のまま */ }
-
-const text = (id, value) => { $(`#${id}`).textContent = value; };
+const state = { day: startDay(), level: startLevel(), pick: 0, data: undefined };
 let kick = 0;
 
 function show(id) {
@@ -32,29 +29,40 @@ function render() {
   $('#name').classList.toggle('long', !rest && r.beach.name.length > 5);
   text('why', none ? '新しい予報を読みこめていません。' : rest ? r.text : r.note || r.beach.lead);
   $('#next').style.visibility = list.length > 1 ? 'visible' : 'hidden';
-  text('count', `${(pick % Math.max(list.length, 1)) + 1} / ${list.length}`);
+  text('count', `${(pick % Math.max(list.length, 1)) + 1}/${list.length}`);
   text('wind', none ? '−' : r.day.w.dir ?? '−');
   text('wave', none ? '−' : waveLabel(r.day.h));
   text('tide', none ? '−' : highTide(data, r.beach.tide, date));
   const last = Object.values(data?.areas ?? {}).map((a) => a?.issued).filter(Boolean).sort().pop();
   text('source', none ? (last ? `最後の予報は${issuedLabel(last)}` : '気象庁の予報') : `気象庁の予報・${r.label}（${issuedLabel(r.area.issued)}）`);
-  const go = $('#go');
-  go.href = rest ? '/guide/' : `/umi/${r.beach.slug}/?day=${day}`;
-  go.textContent = rest ? '陸でできる練習を見る' : 'この海をくわしく見る';
+
+  // おやすみの日は、合う海がある別の日へ案内する。
+  const go = $('#go'), sub = $('#sub'), like = $('#like');
+  const other = rest ? [...Array(DAYS).keys()].find((i) => i !== day && recommend(data, BEACHES, level, dayOf(i, now), now).list.length) : undefined;
+  like.hidden = Boolean(rest);
+  sub.hidden = other === undefined;
+  if (rest) {
+    go.href = '/guide/';
+    go.textContent = '陸でできる練習';
+    if (other !== undefined) { sub.textContent = `${WORDS[other]}の海`; sub.onclick = () => pickDay(other); }
+  } else {
+    go.href = `/umi/${r.beach.slug}/?day=${day}`;
+    go.textContent = 'くわしく見る';
+    heart(like, r.beach.slug, r.beach.name);
+  }
 }
 
-labelDays($('.day'));
-segment($('.day'), state.day, (day) => { Object.assign(state, { day, pick: 0 }); kick = 1; render(); });
+const setDay = segment($('.day'), state.day, (day) => { Object.assign(state, { day, pick: 0 }); kick = 1; render(); });
+function pickDay(day) { setDay(day); Object.assign(state, { day, pick: 0 }); kick = 1; render(); }
 const setLevel = segment($('.lv'), state.level, chooseLevel);
-function chooseLevel(level) {
-  Object.assign(state, { level, pick: 0 }); kick = 1;
-  try { localStorage.setItem('level', level); } catch { /* 保存できなくても使える */ }
-  render();
-}
+function chooseLevel(level) { Object.assign(state, { level, pick: 0 }); kick = 1; store.set('level', level); render(); }
 $('#next').addEventListener('click', () => { state.pick += 1; render(); });
+
+const update = (data) => { if (data || state.data === undefined) state.data = data; labelDays($('.day'), state.data); render(); };
+labelDays($('.day'));
 render();
-load().then((data) => { state.data = data; render(); });
-setInterval(() => load().then((data) => { if (data) { state.data = data; render(); } }), 15 * 60e3);
+load().then(update);
+setInterval(() => load().then(update), 15 * 60e3);
 
 // ほかのポーズは、最初の画面が出たあとで用意する。
 addEventListener('load', () => setTimeout(() => {
