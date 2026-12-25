@@ -1,5 +1,6 @@
 // 予報の読みこみ、画面に出す文字の形、この端末に保存する好み。
 import { jstDate } from './rules.js';
+export { clock, sunTimes } from './rules.js';
 
 export const $ = (s, root = document) => root.querySelector(s);
 export const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -36,20 +37,6 @@ export function labelDays(root, data) {
 // ---- 予報
 export const waveLabel = (h) => h.seq.filter((v, i, a) => v !== a[i - 1]).join('→');
 export const highTide = (data, code, date) => data?.tides?.[code]?.[date]?.events.find((e) => e.kind === '満潮')?.time ?? '−';
-
-// ---- 日の出・日の入（計算値、分単位）
-export function sunTimes([lat, lon], date) {
-  const rad = Math.PI / 180, noon = Date.parse(`${date}T12:00:00+09:00`);
-  const n = (noon - Date.UTC(2000, 0, 1, 12)) / 864e5;
-  const g = (357.529 + 0.98560028 * n) * rad, q = 280.459 + 0.98564736 * n;
-  const l = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad, e = 23.439 * rad;
-  const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / rad, dec = Math.asin(Math.sin(e) * Math.sin(l));
-  const eq = (((q - ra) % 360) + 540) % 360 - 180;
-  const h = Math.acos((Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec))) / rad;
-  const mid = 720 + (135 - lon) * 4 - eq * 4;
-  return [Math.round(mid - h * 4), Math.round(mid + h * 4)];
-}
-export const clock = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 
 // ---- 保存（保存できない環境でも動く）
 export const store = {

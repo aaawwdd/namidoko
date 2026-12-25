@@ -12,10 +12,10 @@ function render() {
   if (data === undefined) return;
   const now = Date.now(), date = dayOf(day, now), who = LEVELS[level];
   const { list, rest } = recommend(data, BEACHES, level, date, now);
-  const none = rest?.why === 'nodata';
+  const none = rest?.why === 'nodata', dark = rest?.why === 'dark';
   // どのレベルにも合う海がない日は、地図全体を荒れた海にする。
-  const storm = Boolean(rest) && !none && LEVELS.every((_, i) => !recommend(data, BEACHES, i, date, now).list.length);
-  home.dataset.sky = none ? 'wait' : storm ? 'storm' : rest ? 'rest' : 'fine';
+  const storm = Boolean(rest) && !none && !dark && LEVELS.every((_, i) => !recommend(data, BEACHES, i, date, now).list.length);
+  home.dataset.sky = none ? 'wait' : dark ? 'night' : storm ? 'storm' : rest ? 'rest' : 'fine';
 
   const chosen = state.pick && BEACHES.find((b) => b.slug === state.pick);
   const r = chosen ? { beach: chosen, ...judge(data, chosen, level, date, now) } : list[0] ?? rest;
@@ -28,12 +28,12 @@ function render() {
     pin.setAttribute('aria-label', `${b.name}、${order >= 0 ? '合う' : none ? '確認中' : '見送り'}`);
     pin.style.setProperty('--i', Math.max(order, 0));
   }
-  text('stop', storm ? `${WORDS[day]}は、海に入らない日` : `${who}の人は、海に入らない日`);
+  text('stop', dark ? 'きょうは、もう日が暮れました' : storm ? `${WORDS[day]}は、海に入らない日` : `${who}の人は、海に入らない日`);
   // 警報が出ているときは、砂浜での見学もすすめない。
   const alarm = Boolean(rest) && Object.values(data?.areas ?? {}).some((a) => a?.warnings?.some((w) => w.stop));
-  text('stop-sub', alarm ? '警報が出ています。海岸にも近づかないで。' : storm ? 'どのレベルにも合う海がありません。' : `${BEACHES.length}か所すべて見送り。`);
+  text('stop-sub', dark ? '暗い海には入らないで。つぎは、あした。' : alarm ? '警報が出ています。海岸にも近づかないで。' : storm ? 'どのレベルにも合う海がありません。' : `${BEACHES.length}か所すべて見送り。`);
 
-  text('lead', !known ? 'おすすめはお休み中' : r.fit ? `${who}の人に合う海` : chosen ? `${who}の人は見送り` : alarm ? '海に近づかない日' : '砂浜で見学の日');
+  text('lead', !known ? 'おすすめはお休み中' : r.fit ? `${who}の人に合う海` : chosen ? `${who}の人は見送り` : dark ? '日が暮れたあと' : alarm ? '海に近づかない日' : '砂浜で見学の日');
   text('name', !known ? '予報を確認中' : r.fit || chosen ? r.beach.name : '海はおやすみ');
   $('#name').classList.toggle('long', known && (r.fit || chosen) && r.beach.name.length > 5);
   text('why', !known ? '新しい予報を読みこめていません。' : r.fit ? r.note || r.beach.lead : r.text);

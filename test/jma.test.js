@@ -75,3 +75,11 @@ test('潮位表: 2026年12月25日の勝浦の行', () => {
   assert.deepEqual(t.events.map((e) => [e.kind, e.time, e.cm]), [['満潮', '6:17', 143], ['干潮', '11:07', 97], ['満潮', '16:24', 158], ['干潮', '23:45', -22]]);
   assert.deepEqual([t.hours[0], t.hours[7], t.hours[23]], [-15, 140, -18]);
 });
+test('判定: 日が暮れたら、きょうは見送り、あしたはそのまま', () => {
+  const s = snapshot({ wave: '１メートル', wind: '北の風' });
+  const t = Date.parse('2026-12-25T17:30:00+09:00');
+  s.updated = '2026-12-25T17:00:00+09:00';
+  for (const a of Object.values(s.areas)) a.issued = '2026-12-25T17:00:00+09:00';
+  assert.equal(recommend(s, BEACHES, 1, jstDate(t), t).rest.why, 'dark');
+  assert.ok(recommend(s, BEACHES, 1, jstDate(t, 1), t).list.length);
+});
