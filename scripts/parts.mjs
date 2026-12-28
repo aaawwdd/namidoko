@@ -6,7 +6,7 @@ import { L, LANGS, T, lang, to } from '../public/js/lang.js';
 
 export const ORIGIN = 'https://namidoko.tkssbj95.workers.dev'; // ドメインを取ったら、ここを直す。
 export const OPEN = true; // 検索に出す。やめるときは false にする
-const GOOGLE = ''; // Google Search Console の確認用の文字（google-site-verification の content）
+const GOOGLE = 'h9dxIL6CYkyCijYq3JRAWAyu7rNrtxnz6HGQavrhYhY'; // Google Search Console の確認用の文字（google-site-verification の content）
 export const site = () => T('ナミドコ', '나미도코', 'Namidoko'); // サイト名を変えるときは、ここと scripts/logo.svg を直す。
 
 const PUBLIC = new URL('../public/', import.meta.url);
