@@ -7,6 +7,7 @@ import { L, LANGS, T, lang, to } from '../public/js/lang.js';
 export const ORIGIN = 'https://namidoko.tkssbj95.workers.dev'; // ドメインを取ったら、ここを直す。
 export const OPEN = true; // 検索に出す。やめるときは false にする
 const GOOGLE = 'h9dxIL6CYkyCijYq3JRAWAyu7rNrtxnz6HGQavrhYhY'; // Google Search Console の確認用の文字（google-site-verification の content）
+const STATS = '54c776e222ff4ebf8d379d3bcab33662'; // 訪問の数をかぞえる Cloudflare Web Analytics の番号（クッキーなし）
 export const site = () => T('ナミドコ', '나미도코', 'Namidoko'); // サイト名を変えるときは、ここと scripts/logo.svg を直す。
 
 const PUBLIC = new URL('../public/', import.meta.url);
@@ -89,6 +90,7 @@ ${data ? `${json(data)}\n` : ''}<script>${REMEMBER}</script>
 <link rel="stylesheet" href="/css/site.css">
 ${preload}${script ? `${['lang', 'beaches', 'jma-words', 'rules', 'data'].map((f) => `<link rel="modulepreload" href="/js/${f}.js">`).join('')}
 <script type="module" src="/js/${script}.js"></script>
+` : ''}${STATS ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${STATS}"}'></script>
 ` : ''}</head>
 <body${attrs}>
 ${body}

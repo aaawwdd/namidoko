@@ -10,6 +10,7 @@
 - 検索に出すかどうかは `scripts/parts.mjs` の `OPEN`（いまは `true`＝出る）。Google Search Console の確認用の文字は、同じファイルの `GOOGLE`。リンクを送ったときの絵は `scripts/share.py` で作る。海を足したら実行する。
 - 韓国語の文を足したら `scripts/font-ko.sh` で書体を作り直す。
 - ページ: トップ（地図）、`/umi/`（一覧）、`/umi/◯◯/`（海ごと）、`/guide/`、`/hajimete/`（はじめてに合う海）、`/junbi/`（服装・持ち物・ことば）、`/stamp/`（行った海）、`/shindan/`（レベル診断）、`/nami/`（波の高さくらべ）、`/quiz/`、`/about/`。
+- 訪問の数は Cloudflare Web Analytics でかぞえる（`scripts/parts.mjs` の `STATS`。クッキーなし）。
 - お気に入り・レベル・スタンプは、見ている人のブラウザーの中だけに保存する。位置情報も端末の中だけで使う。
 
 ## しくみ
