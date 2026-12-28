@@ -5,6 +5,7 @@ import { LEVELS } from '../public/js/beaches.js';
 import { L, LANGS, T, lang, to } from '../public/js/lang.js';
 
 export const ORIGIN = 'https://namidoko.tkssbj95.workers.dev'; // ドメインを取ったら、ここを直す。
+export const OPEN = false; // 検索に出すとき true にする（いまは試験公開なので、検索に出ない）
 export const site = () => T('ナミドコ', '나미도코', 'Namidoko'); // サイト名を変えるときは、ここと scripts/logo.svg を直す。
 
 const PUBLIC = new URL('../public/', import.meta.url);
@@ -12,7 +13,7 @@ export const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 // 画像と書体のURLに中身の印（?v=…）を付ける。差しかえると、見ている人にもすぐ届く。
 const marks = {};
 const mark = (file) => (marks[file] ??= createHash('sha256').update(readFileSync(new URL(file, PUBLIC))).digest('hex').slice(0, 8));
-const stamp = (body) => body.replace(/\/((?:img|font)\/[\w-]+\.(?:webp|png|woff2))/g, (_, file) => `/${file}?v=${mark(file)}`);
+const stamp = (body) => body.replace(/\/((?:img|font)\/[\w-]+\.(?:webp|png|jpg|woff2))/g, (_, file) => `/${file}?v=${mark(file)}`);
 export const write = (path, body) => { const f = new URL(path, PUBLIC); mkdirSync(new URL('.', f), { recursive: true }); writeFileSync(f, stamp(body)); };
 export const put = (file, body) => write(to(`/${file}`).slice(1), body); // いまのことばの場所へ
 
@@ -53,17 +54,31 @@ export const stampArt = (b) => {
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="arc-${b.slug}" d="M33 100A67 67 0 0 1 167 100"></path></defs><circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="6"></circle><circle cx="100" cy="100" r="56" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"></circle><text font-size="${size}" font-weight="900" fill="currentColor" letter-spacing="${wide(name) > 5 ? 1 : 3}"><textPath href="#arc-${b.slug}" startOffset="50%" text-anchor="middle">${name}</textPath></text><image href="/img/mini-${b.pose}.webp" x="52" y="50" width="96" height="96"></image><text class="when" x="100" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor"></text></svg>`;
 };
 
-const page = ({ title, description, tone = '#0C627C', body, attrs = '', script, preload = '' }) => `<!doctype html>
+const json = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+export const pages = []; // 検索向けの一覧（sitemap.xml）に入れる場所
+const page = ({ title, description, tone = '#0C627C', body, attrs = '', script, preload = '', share = 'home', data }) => `<!doctype html>
 <html lang="${lang()}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<meta name="robots" content="noindex">
+<meta name="robots" content="${OPEN && path !== '/404.html' ? 'index,follow,max-image-preview:large' : 'noindex'}">
 <meta name="theme-color" content="${tone}">
+<link rel="canonical" href="${ORIGIN}${to(path)}">
 ${LANGS.map((l, i) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${i ? `/${l}` : ''}${path}">`).join('\n')}
-<script>${REMEMBER}</script>
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}${path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${site()}">
+<meta property="og:locale" content="${T('ja_JP', 'ko_KR', 'en_US')}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${ORIGIN}${to(path)}">
+<meta property="og:image" content="${ORIGIN}/img/share-${share}-${lang()}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+${data ? `${json(data)}\n` : ''}<script>${REMEMBER}</script>
 <link rel="manifest" href="${to('/manifest.webmanifest')}">
 <link rel="icon" href="/img/icon-192.png">
 <link rel="apple-touch-icon" href="/img/icon-192.png">
@@ -81,4 +96,4 @@ ${body}
 `;
 
 // ページを1つ作る。p はことばをのぞいた場所（/umi/ など）。
-export const make = (p, build) => { path = p; put(`${p.slice(1)}${p.endsWith('/') ? 'index.html' : ''}`, page(build())); };
+export const make = (p, build) => { path = p; if (p !== '/404.html' && !pages.includes(p)) pages.push(p); put(`${p.slice(1)}${p.endsWith('/') ? 'index.html' : ''}`, page(build())); };

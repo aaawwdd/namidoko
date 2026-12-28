@@ -37,7 +37,7 @@ const topics = () => [
 export const guide = () => make('/guide/', () => {
   const G = topics(), no = `<figcaption>${icon('M4 4l12 12M16 4l-12 12', 16)}${T('しない', '하지 않기', "Don't")}</figcaption>`;
   return {
-    title: `${T('はじめてガイド', '첫 서핑 가이드', 'First-timer guide')}｜${site()}`, description: T('サーフィンの姿勢、立ち方、落ち方、海のルールをラッコの絵で見る。', '서핑 자세, 서는 법, 떨어지는 법, 바다 규칙을 해달 그림으로 보기.', 'Surf posture, standing up, falling safely and sea rules, shown by an otter.'), script: 'guide',
+    share: 'guide', title: `${T('サーフィン初心者ガイド｜立ち方・パドリング・ルールを絵で', '서핑 초보 가이드｜서는 법·패들링·규칙을 그림으로', 'Surfing for beginners: stance, paddling and rules in pictures')}｜${site()}`, description: T('サーフィンの姿勢、立ち方、落ち方、海のルールをラッコの絵で見る。', '서핑 자세, 서는 법, 떨어지는 법, 바다 규칙을 해달 그림으로 보기.', 'Surf posture, standing up, falling safely and sea rules, shown by an otter.'), script: 'guide',
     body: `${bar('/guide/')}
 <main class="page plain">
 ${head(T('はじめてガイド', '첫 서핑 가이드', 'First-timer guide'))}
@@ -48,6 +48,7 @@ ${G.map(([id, , lead, steps], i) => `<section class="topic" id="${id}" role="tab
 </section>`).join('\n')}
 <button type="button" class="go" id="next">−</button>
 <p class="small foot">${T('はじめての海は、スクールで習うのがいちばん安全です。海の事故は118（海上保安庁）へ。', '처음이라면 서핑 강습에서 배우는 게 가장 안전해요. 바다 사고는 118(일본 해상보안청)로.', 'A surf school is the safest way to start. Emergencies at sea: call 118 (Japan Coast Guard).')}</p>
+<a class="banner" href="${to('/hajimete/')}"><img src="/img/guide-33.webp" alt="" width="112" height="86" loading="lazy"><span><strong>${T('はじめてに合う海', '첫 서핑에 맞는 바다', 'First-timer beaches')}</strong>${T('遠浅やスクールのある海をえらぶ', '얕은 바다, 강습 있는 바다 고르기', 'Shallow beaches and surf schools')}</span>${icon(RIGHT, 24)}</a>
 <h2 class="more">${T('あそんで覚える', '놀면서 배우기', 'Learn by playing')}</h2>
 <div class="tiles">${tiles()}</div>
 </main>`
@@ -77,7 +78,7 @@ const dict = () => [
 ];
 
 export const prep = () => make('/junbi/', () => ({
-  title: `${T('行く前の準備', '가기 전 준비', 'Before you go')}｜${site()}`, description: T('月ごとのサーフィンの服装、持ち物チェック、海のことば。', '월별 서핑 옷차림, 준비물 체크, 바다 용어.', 'What to wear each month, a packing list and surf words.'), script: 'prep',
+  share: 'guide', title: `${T('サーフィンの服装と持ち物｜月ごとの目安', '서핑 옷차림과 준비물｜월별 기준', 'What to wear and bring surfing, month by month')}｜${site()}`, description: T('月ごとのサーフィンの服装、持ち物チェック、海のことば。', '월별 서핑 옷차림, 준비물 체크, 바다 용어.', 'What to wear each month, a packing list and surf words.'), script: 'prep',
   body: `${bar('/junbi/')}
 <main class="page plain">
 ${head(T('行く前の準備', '가기 전 준비', 'Before you go'))}

@@ -48,3 +48,17 @@ test('ページ: 3つのことばで同じページがあり、日本語が残�
     }
   }
 });
+test('共有と検索: どのページにも絵と正しい住所があり、sitemap にのっている', () => {
+  const map = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+  for (const f of pages('../public/').filter((f) => !f.endsWith('404.html'))) {
+    const html = readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8'), at = `/${f.replace(/index\.html$/, '')}`;
+    const image = html.match(/property="og:image" content="https:\/\/[^/]+(\/[^"?]+)/)[1];
+    assert.ok(readFileSync(new URL(`../public${image}`, import.meta.url)).length > 10000, f);
+    const own = html.match(/rel="canonical" href="([^"]+)"/)[1];
+    assert.ok(own.endsWith(at), `${f}: ${own}`);
+    assert.ok(map.includes(`<loc>${own}</loc>`), f);
+    const title = html.match(/<title>([^<]+)/)[1], text = html.match(/name="description" content="([^"]+)/)[1];
+    assert.ok(title.length > 8 && text.length > 15, f);
+    for (const [, data] of html.matchAll(/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(data);
+  }
+});

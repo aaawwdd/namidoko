@@ -11,7 +11,7 @@ python3 - "$tmp/package/src" <<'PY'
 import re, sys, glob
 from fontTools import subset
 from fontTools.ttLib import TTFont
-files = glob.glob('public/js/*.js') + glob.glob('scripts/*.mjs') + glob.glob('scripts/pages/*.mjs')
+files = glob.glob('public/js/*.js') + glob.glob('scripts/*.mjs') + glob.glob('scripts/pages/*.mjs') + ['scripts/share.py']
 chars = sorted(set(re.findall('[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]', ''.join(open(f, encoding='utf-8').read() for f in files))))
 for name, weight in (('R', 500), ('B', 700), ('EB', 900)):
     font = TTFont(f'{sys.argv[1]}/NanumSquareRound{name}.ttf')

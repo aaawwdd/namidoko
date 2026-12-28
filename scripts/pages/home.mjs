@@ -1,7 +1,7 @@
 // トップ（地図）。地図は「関東・静岡」と「愛知〜宮崎」の2まい。
 import { BEACHES, MAPS } from '../../public/js/beaches.js';
-import { L, T, to } from '../../public/js/lang.js';
-import { FORECAST, HEART, RIGHT, bar, days, gauge, icon, langs, levels, make, px, read } from '../parts.mjs';
+import { L, T, lang, to } from '../../public/js/lang.js';
+import { FORECAST, ORIGIN, HEART, RIGHT, bar, days, gauge, icon, langs, levels, make, px, read, site } from '../parts.mjs';
 
 const COASTS = ['coast.json', 'coast-west.json'].map((f) => JSON.parse(read(f)));
 const LABELS = { // 地図の名札の位置（%）と、ラッコが立つ側
@@ -29,9 +29,9 @@ ${mine.map((b) => { const [x, y, side] = LABELS[b.slug]; return `<button type="b
 };
 
 export default () => make('/', () => ({
-  title: T('ナミドコ｜きょうの海、どこがいい？', '나미도코｜오늘은 어느 바다가 좋을까?', 'Namidoko | Which beach is good today?'),
+  title: T('ナミドコ｜きょう・あしたのサーフィン、どの海がいい？', '나미도코｜오늘·내일 일본 서핑, 어느 바다가 좋을까?', 'Namidoko | Where to surf in Japan today and tomorrow'),
   description: T('気象庁の予報をもとに、レベルに合うサーフィンの海を地図で見つけるサイト。', '일본 기상청 예보를 바탕으로, 내 레벨에 맞는 일본 서핑 바다를 지도에서 찾는 사이트.', 'Find a surf beach in Japan that fits your level, on a map based on Japan Meteorological Agency forecasts.'),
-  tone: '#0A506E', script: 'home', preload: FORECAST,
+  tone: '#0A506E', script: 'home', data: { '@context': 'https://schema.org', '@type': 'WebSite', name: site(), alternateName: ['ナミドコ', 'Namidoko', '나미도코'], url: ORIGIN + to('/'), inLanguage: lang() }, preload: FORECAST,
   body: `<div class="home" data-level="2" data-sky="wait" data-map="0">
 <section class="chart" aria-label="${T('海の地図', '바다 지도', 'Map of beaches')}">
 <picture class="pan"><source media="(max-width:700px)" srcset="/img/sea-m.webp"><img src="/img/sea.webp" alt="" fetchpriority="high"></picture>

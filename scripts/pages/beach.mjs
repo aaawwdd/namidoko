@@ -2,7 +2,7 @@
 import { AREAS, BEACHES, BOTTOM, HAS, LEVELS, TIDES } from '../../public/js/beaches.js';
 import { dirName, dirWord } from '../../public/js/jma-words.js';
 import { L, T, fit, lang, to } from '../../public/js/lang.js';
-import { FORECAST, HEART, RIGHT, SHARE, bar, days, gauge, icon, langs, make, px, site, stampArt, wave } from '../parts.mjs';
+import { FORECAST, ORIGIN, HEART, RIGHT, SHARE, bar, days, gauge, icon, langs, make, px, site, stampArt, wave } from '../parts.mjs';
 
 const land = (facing) => {
   const [dx, dy] = [Math.sin(facing * Math.PI / 180), -Math.cos(facing * Math.PI / 180)];
@@ -26,7 +26,11 @@ export default () => BEACHES.forEach((b, i) => {
   const [pos, org] = VIEWS[i % VIEWS.length], label = L(AREAS[b.area].label), name = L(b.name), city = L(b.city);
   const near = BEACHES.filter((o) => o !== b).map((o) => [km(b.at, o.at), o]).sort((p, q) => p[0] - q[0]).filter(([d], k) => !k || d < 70).slice(0, 3);
   make(`/umi/${b.slug}/`, () => ({
-    title: `${name}｜${site()}`, description: T(`${city}の${name}。気象庁の予報と潮の時刻、だれに合う日かを見る。`, `${city} ${name}. 일본 기상청 예보와 밀물·썰물 시각, 어떤 레벨에 맞는 날인지 보기.`, `${name} in ${city}: JMA forecast, tide times and who it suits today.`), tone: b.tone, script: 'beach', preload: FORECAST,
+    title: T(`${name}のサーフィン｜波・風・潮と合うレベル｜${site()}`, `${name} 서핑｜오늘 파도·바람·물때와 맞는 레벨｜${site()}`, `Surfing at ${name}: waves, wind and tides｜${site()}`),
+    description: T(`${city}の${name}。${L(b.lead)}合う人は${who(b.levels)}。きょうとあしたの波と風（気象庁の予報）、1週間の潮、行き方と設備。`, `${city} ${name}. ${L(b.lead)} 맞는 레벨은 ${who(b.levels)}. 오늘과 내일의 파도와 바람(일본 기상청 예보), 1주일 물때, 가는 법과 시설.`, `${name} in ${city}. ${L(b.lead)} Good for ${who(b.levels)}. Waves and wind for today and tomorrow (JMA forecast), tides for the week, access and facilities.`),
+    share: b.slug, data: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'Beach', name, description: L(b.lead), url: `${ORIGIN}${to(`/umi/${b.slug}/`)}`, address: { '@type': 'PostalAddress', addressCountry: 'JP', addressLocality: city }, geo: { '@type': 'GeoCoordinates', latitude: b.at[0], longitude: b.at[1] } },
+      { '@type': 'BreadcrumbList', itemListElement: [[site(), '/'], [T('海の一覧', '바다 목록', 'All beaches'), '/umi/'], [name, `/umi/${b.slug}/`]].map(([n, p], k) => ({ '@type': 'ListItem', position: k + 1, name: n, item: ORIGIN + to(p) })) }] }, tone: b.tone, script: 'beach', preload: FORECAST,
     attrs: ` data-beach="${b.slug}" style="--tone:${b.tone}"`,
     body: `<div class="cover">
 <img src="/img/sea-m.webp" alt="${T('空から見た青い海', '하늘에서 본 푸른 바다', 'Blue sea from above')}" style="object-position:${pos};transform-origin:${org}">

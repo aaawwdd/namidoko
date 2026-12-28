@@ -1,8 +1,8 @@
 :root{--ink:#0B2430;--sub:#435A65;--line:#DAE3E6;--soft:#EDF2F4;--tone:#0C627C;--maru:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Kosugi Maru',sans-serif;--spring:cubic-bezier(.3,.8,.3,1)}
 /* ハングル: scripts/font-ko.sh で、サイトで使う文字だけを取り出したもの */
-@font-face{font-family:'Nami KR';font-weight:500;font-display:swap;src:url(/font/ko-500.woff2?v=6e8a2766) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
-@font-face{font-family:'Nami KR';font-weight:700;font-display:swap;src:url(/font/ko-700.woff2?v=d1ab417e) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
-@font-face{font-family:'Nami KR';font-weight:900;font-display:swap;src:url(/font/ko-900.woff2?v=dbc0d76d) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:'Nami KR';font-weight:500;font-display:swap;src:url(/font/ko-500.woff2?v=edcdac59) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:'Nami KR';font-weight:700;font-display:swap;src:url(/font/ko-700.woff2?v=fc0b2af7) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:'Nami KR';font-weight:900;font-display:swap;src:url(/font/ko-900.woff2?v=ab3f8c04) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
 :lang(ko){--maru:'Nami KR','Zen Maru Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 :lang(en){--maru:'Zen Maru Gothic','Nunito',ui-rounded,system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -308,6 +308,14 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:34px;height:34px;m
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:6px solid var(--tone)}
 input[type=range]:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:14px}
 .ticks{display:flex;justify-content:space-between;margin-top:-12px}.ticks button{min-width:34px;height:40px;font-size:14px;font-weight:700;color:var(--sub)}
+/* はじめてに合う海 */
+.tips{display:grid;gap:14px 28px}.tips strong{font-size:17px}.tips p{font-size:15px;color:var(--sub)}
+.spots{display:grid;gap:10px}
+.spot{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 12px;border-radius:28px;background:#fff;text-decoration:none;box-shadow:0 10px 30px rgba(2,27,41,.05)}
+.spot>img{flex:none;width:92px;height:92px;border-radius:22px;background:linear-gradient(160deg,#3FB3CC,var(--tone));object-fit:contain}
+.spot>div{flex:1;min-width:0}.spot small{font-size:12px;color:var(--sub)}.spot h3{margin:0;font-size:19px;font-weight:900;line-height:1.35}.spot p{font-size:14px;line-height:1.55}.spot>svg{flex:none}
+.spot .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.spot .tags span{padding:3px 9px;border-radius:11px;background:var(--soft);font-size:11.5px;font-weight:700;line-height:1.5;color:#2B424C}
+@media (min-width:900px){.tips{grid-template-columns:1fr 1fr}.spots{grid-template-columns:1fr 1fr;gap:14px}}
 /* 英語は文字が長いので、少し小さく */
 :lang(en) .bar nav a{padding:0 9px}:lang(en) .lv button{font-size:12px;letter-spacing:-.01em}:lang(en) .day button{font-size:14px}:lang(en) .day small{margin-left:4px}:lang(en) .fits li{font-size:11.5px;letter-spacing:-.01em}:lang(en) .fits span{font-size:13px}
 :lang(en) .go{font-size:15px;letter-spacing:0}:lang(en) .tabs button{font-size:13px}:lang(en) .head h1{font-size:32px}:lang(en) .rows strong{white-space:normal}:lang(en) .pin{font-size:12px}

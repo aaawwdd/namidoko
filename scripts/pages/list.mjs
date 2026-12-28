@@ -1,13 +1,13 @@
 // 海の一覧
 import { BEACHES, HAS, REGIONS } from '../../public/js/beaches.js';
 import { L, T, to } from '../../public/js/lang.js';
-import { FORECAST, HEART, PIN, bar, days, head, levels, make, site } from '../parts.mjs';
+import { FORECAST, HEART, PIN, RIGHT, bar, days, head, icon, levels, make, site } from '../parts.mjs';
 
 const row = (b) => `<li data-beach="${b.slug}"><a href="${to(`/umi/${b.slug}/`)}"><span><strong>${L(b.name)}</strong><em>${L(b.city)}</em></span><span class="tag">−</span></a><button type="button" class="heart">${HEART}</button></li>`;
 const chip = (id, t) => `<button type="button" data-has="${id}" aria-pressed="false">${t}</button>`;
 
 export default () => make('/umi/', () => ({
-  title: `${T('海の一覧', '바다 목록', 'All beaches')}｜${site()}`, description: T('茨城から宮崎までの海を、一覧からえらぶ。', '이바라키부터 미야자키까지, 목록에서 바다를 고르기.', 'Choose from beaches between Ibaraki and Miyazaki.'), script: 'list', preload: FORECAST,
+  title: `${T('サーフィンの海一覧（茨城〜宮崎）', '일본 서핑 바다 목록 (이바라키~미야자키)', 'Surf beaches in Japan, Ibaraki to Miyazaki')}｜${site()}`, description: T(`茨城・千葉・湘南・静岡から宮崎まで、サーフィンの海${BEACHES.length}か所。きょうとあしたの波と風、駅から歩ける・シャワー・スクールの条件でさがせる。`, `이바라키·지바·쇼난·시즈오카부터 미야자키까지 일본 서핑 바다 ${BEACHES.length}곳. 오늘과 내일의 파도와 바람, 역에서 도보·샤워·강습 조건으로 찾기.`, `${BEACHES.length} surf beaches from Ibaraki, Chiba and Shonan to Miyazaki. Compare waves and wind for today and tomorrow, and filter by station access, showers and surf schools.`), script: 'list', preload: FORECAST,
   body: `${bar('/umi/')}
 <main class="page plain">
 ${head(T('海の一覧', '바다 목록', 'All beaches'))}
@@ -27,5 +27,6 @@ ${levels()}
 <div class="lists">
 ${Object.entries(REGIONS).map(([id, r]) => `<section class="card"><h2>${L(r.name)}</h2><ul class="rows">${BEACHES.filter((b) => b.region === id).map(row).join('')}</ul></section>`).join('\n')}
 </div>
+<a class="banner" href="${to('/hajimete/')}"><img src="/img/guide-33.webp" alt="" width="112" height="86" loading="lazy"><span><strong>${T('はじめてに合う海', '첫 서핑에 맞는 바다', 'First-timer beaches')}</strong>${T('えらび方と、おすすめの海', '고르는 법과 추천 바다', 'How to choose, and where to go')}</span>${icon(RIGHT, 24)}</a>
 </main>`
 }));

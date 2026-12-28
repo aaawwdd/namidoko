@@ -8,7 +8,7 @@ const joy = () => face('joy', T('両手をあげてよろこぶラッコ', '두 
 const again = () => T('もう一度', '다시 하기', 'Start over');
 
 export const check = () => make('/shindan/', () => ({
-  title: `${T('レベル診断', '레벨 진단', 'Find my level')}｜${site()}`, description: T('質問に答えるだけで、自分に合う波の高さがわかる。', '질문에 답하면 나에게 맞는 파도 높이를 알 수 있어요.', 'Answer a few questions to find the wave height that suits you.'), script: 'check',
+  title: `${T('サーフィンのレベル診断', '서핑 레벨 진단', 'What is your surf level?')}｜${site()}`, description: T('質問に答えるだけで、自分に合う波の高さがわかる。', '질문에 답하면 나에게 맞는 파도 높이를 알 수 있어요.', 'Answer a few questions to find the wave height that suits you.'), script: 'check',
   body: `${bar()}
 <main class="page plain text">
 ${head(T('レベル診断', '레벨 진단', 'Find my level'))}
@@ -34,7 +34,7 @@ const M = 48, GROUND = 232;
 const ADULT = '<circle cx="0" cy="-75" r="7"></circle><path d="M0 -61V-36" stroke-width="15"></path><path d="M-4 -34V-3M4 -34V-3" stroke-width="6.5"></path><path d="M-9 -61L-13 -38M9 -61L13 -38" stroke-width="5"></path>';
 const ruler = (m) => `<path d="M0 ${GROUND - m * M}H360" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" opacity=".85"></path><text x="352" y="${GROUND - m * M - 5}" text-anchor="end" font-size="12" font-weight="700" fill="#fff">${m}m</text>`;
 export const size = () => make('/nami/', () => ({
-  title: `${T('波の高さくらべ', '파도 높이 비교', 'How big is a wave?')}｜${site()}`, description: T('0.5メートルから3メートルの波を、大人やラッコとくらべて見る。', '0.5미터부터 3미터까지의 파도를 어른, 해달과 비교해 보기.', 'Compare waves from 0.5 m to 3 m with an adult and an otter.'), script: 'wave',
+  title: `${T('波の高さくらべ｜1メートルはどれくらい？', '파도 높이 비교｜1미터는 어느 정도?', 'How big is a 1 metre wave?')}｜${site()}`, description: T('0.5メートルから3メートルの波を、大人やラッコとくらべて見る。', '0.5미터부터 3미터까지의 파도를 어른, 해달과 비교해 보기.', 'Compare waves from 0.5 m to 3 m with an adult and an otter.'), script: 'wave',
   body: `${bar()}
 <main class="page plain text">
 ${head(T('波の高さくらべ', '파도 높이 비교', 'How big is a wave?'))}
@@ -58,7 +58,7 @@ ${head(T('波の高さくらべ', '파도 높이 비교', 'How big is a wave?'))
 }));
 
 export const quiz = () => make('/quiz/', () => ({
-  title: `${T('海のルールクイズ', '바다 규칙 퀴즈', 'Sea rules quiz')}｜${site()}`, description: T('サーフィンのルールと海の安全を、10問のクイズで覚える。', '서핑 규칙과 바다 안전을 10문제 퀴즈로 배우기.', 'Learn surf etiquette and sea safety with a 10-question quiz.'), script: 'quiz',
+  share: 'quiz', title: `${T('サーフィンのルールクイズ', '서핑 규칙 퀴즈', 'Surf etiquette quiz')}｜${site()}`, description: T('サーフィンのルールと海の安全を、10問のクイズで覚える。', '서핑 규칙과 바다 안전을 10문제 퀴즈로 배우기.', 'Learn surf etiquette and sea safety with a 10-question quiz.'), script: 'quiz',
   body: `${bar()}
 <main class="page plain text">
 ${head(T('海のルールクイズ', '바다 규칙 퀴즈', 'Sea rules quiz'))}
@@ -79,7 +79,7 @@ ${joy()}
 }));
 
 export const book = () => make('/stamp/', () => ({
-  title: `${T('スタンプ帳', '스탬프북', 'Stamp book')}｜${site()}`, description: T('行った海のスタンプをあつめる。', '다녀온 바다의 스탬프를 모으기.', 'Collect a stamp for each beach you visit.'), script: 'stamp',
+  title: `${T('スタンプ帳', '스탬프북', 'Stamp book')}｜${site()}`, description: T(`行ったサーフィンの海のスタンプを、ラッコといっしょに${BEACHES.length}か所あつめる。`, `다녀온 일본 서핑 바다의 스탬프를 해달과 함께 ${BEACHES.length}곳 모으기.`, `Collect an otter stamp for each of the ${BEACHES.length} surf beaches you visit in Japan.`), script: 'stamp',
   body: `${bar('/stamp/')}
 <main class="page plain">
 ${head(T('スタンプ帳', '스탬프북', 'Stamp book'))}
