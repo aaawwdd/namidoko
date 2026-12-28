@@ -62,3 +62,10 @@ test('共有と検索: どのページにも絵と正しい住所があり、sit
     for (const [, data] of html.matchAll(/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(data);
   }
 });
+test('検索: 見つからないページだけは、検索に出さない', () => {
+  for (const f of pages('../public/')) {
+    const robots = readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8').match(/name="robots" content="([^"]+)/)[1];
+    assert.equal(robots.startsWith('noindex'), f.endsWith('404.html'), f);
+  }
+  assert.ok(!/Disallow: \//.test(readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')));
+});

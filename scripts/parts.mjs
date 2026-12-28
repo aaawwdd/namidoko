@@ -5,7 +5,8 @@ import { LEVELS } from '../public/js/beaches.js';
 import { L, LANGS, T, lang, to } from '../public/js/lang.js';
 
 export const ORIGIN = 'https://namidoko.tkssbj95.workers.dev'; // ドメインを取ったら、ここを直す。
-export const OPEN = false; // 検索に出すとき true にする（いまは試験公開なので、検索に出ない）
+export const OPEN = true; // 検索に出す。やめるときは false にする
+const GOOGLE = ''; // Google Search Console の確認用の文字（google-site-verification の content）
 export const site = () => T('ナミドコ', '나미도코', 'Namidoko'); // サイト名を変えるときは、ここと scripts/logo.svg を直す。
 
 const PUBLIC = new URL('../public/', import.meta.url);
@@ -64,7 +65,7 @@ const page = ({ title, description, tone = '#0C627C', body, attrs = '', script, 
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta name="robots" content="${OPEN && path !== '/404.html' ? 'index,follow,max-image-preview:large' : 'noindex'}">
-<meta name="theme-color" content="${tone}">
+${GOOGLE ? `<meta name="google-site-verification" content="${GOOGLE}">\n` : ''}<meta name="theme-color" content="${tone}">
 <link rel="canonical" href="${ORIGIN}${to(path)}">
 ${LANGS.map((l, i) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${i ? `/${l}` : ''}${path}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${ORIGIN}${path}">

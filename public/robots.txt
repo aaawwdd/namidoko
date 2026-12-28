@@ -1,5 +1,4 @@
 User-agent: *
-Disallow: /api/
 Allow: /
 
 Sitemap: https://namidoko.tkssbj95.workers.dev/sitemap.xml

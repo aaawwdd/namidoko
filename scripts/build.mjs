@@ -25,5 +25,5 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${LANGS.flatMap((l) => pages.map((p) => `<url><loc>${url(l, p)}</loc>${LANGS.map((o) => `<xhtml:link rel="alternate" hreflang="${o}" href="${url(o, p)}"/>`).join('')}</url>`)).join('\n')}
 </urlset>
 `);
-write('robots.txt', `User-agent: *\nDisallow: /api/\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 console.log('built');
