@@ -67,5 +67,6 @@ test('検索: 見つからないページだけは、検索に出さない', () 
     const robots = readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8').match(/name="robots" content="([^"]+)/)[1];
     assert.equal(robots.startsWith('noindex'), f.endsWith('404.html'), f);
   }
+  assert.ok(!/noindex/i.test(readFileSync(new URL('../public/_headers', import.meta.url), 'utf8')));
   assert.ok(!/Disallow: \//.test(readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')));
 });

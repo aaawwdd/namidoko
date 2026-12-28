@@ -1,6 +1,6 @@
 // ページのHTMLを作る。`npm run build` で public/ に、日本語・韓国語（/ko/）・英語（/en/）の3つを書き出す。
 import { LANGS, T, lang, to, use } from '../public/js/lang.js';
-import { ORIGIN, pages, put, read, site, write } from './parts.mjs';
+import { OPEN, ORIGIN, pages, put, read, site, write } from './parts.mjs';
 import { about, lost } from './pages/about.mjs';
 import beaches from './pages/beach.mjs';
 import first from './pages/first.mjs';
@@ -26,4 +26,13 @@ ${LANGS.flatMap((l) => pages.map((p) => `<url><loc>${url(l, p)}</loc>${LANGS.map
 </urlset>
 `);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+// 検索に出すかどうかは parts.mjs の OPEN だけで決まるように、_headers もここで作る。
+write('_headers', `/*
+${OPEN ? '' : '  X-Robots-Tag: noindex\n'}  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+/font/*
+  Cache-Control: public, max-age=31536000, immutable
+`);
 console.log('built');
