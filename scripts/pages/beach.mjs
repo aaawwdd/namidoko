@@ -3,7 +3,7 @@ import { AREAS, BEACHES, BOTTOM, HAS, LEVELS, REGIONS, TIDES } from '../../publi
 import { dirName, dirWord } from '../../public/js/jma-words.js';
 import { L, T, fit, lang, to } from '../../public/js/lang.js';
 import { FORECAST, ORIGIN, HEART, RIGHT, SHARE, bar, crumbs, days, faq, gauge, go, icon, langs, make, px, site, stampArt, wave } from '../parts.mjs';
-import { SEA, offshoreWind, period } from '../facts.mjs';
+import { SEA, josa, offshoreWind, period } from '../facts.mjs';
 
 const land = (facing) => {
   const [dx, dy] = [Math.sin(facing * Math.PI / 180), -Math.cos(facing * Math.PI / 180)];
@@ -28,8 +28,8 @@ const questions = (b, name, near) => {
   return [
     [T(`${name}は、初心者でもできる？`, `${name}, 초보도 할 수 있어요?`, `Is ${name} good for beginners?`), low === 0
       ? T(`はじめての人にも合う海です。${b.has.includes('shallow') ? '遠浅の砂浜で、' : ''}${b.has.includes('school') ? 'スクールもあります。' : b.has.includes('shallow') ? '足のつく所で練習しやすい。' : ''}波の予報が0.5メートルまでで、注意報のない日をえらんでください。`, `처음인 사람에게도 맞는 바다예요. ${b.has.includes('shallow') ? '얕고 완만한 모래 해변이에요. ' : ''}${b.has.includes('school') ? '강습도 있어요. ' : ''}파도 예보가 0.5미터까지이고 주의보가 없는 날을 고르세요.`, `Yes, it suits first-timers. ${b.has.includes('shallow') ? 'The beach is shallow and sandy. ' : ''}${b.has.includes('school') ? 'Lessons are available. ' : ''}Pick a day with waves forecast up to 0.5 m and no advisory.`)
-      : low === 1 ? T(`はじめての1回には、すすめていません。波の予報が1メートルまでの日に、初級の人からどうぞ。はじめてなら、${linked}が合います。`, `첫 서핑에는 추천하지 않아요. 파도 예보가 1미터까지인 날에, 초급부터 가세요. 처음이라면 ${linked}이 맞아요.`, `Not for your very first surf. Come once you are a beginner with some practice, on days up to 1 m. For a first time, try ${linked}.`)
-        : T(`中級からの海です。上手な人が集まります。はじめてなら、${linked}が合います。`, `중급부터 맞는 바다예요. 실력자가 모이는 곳이에요. 처음이라면 ${linked}이 맞아요.`, `No, it suits intermediate surfers and up. For a first time, try ${linked}.`)],
+      : low === 1 ? T(`はじめての1回には、すすめていません。波の予報が1メートルまでの日に、初級の人からどうぞ。はじめてなら、${linked}が合います。`, `첫 서핑에는 추천하지 않아요. 파도 예보가 1미터까지인 날에, 초급부터 가세요. 처음이라면 ${josa(linked, '이', '가')} 맞아요.`, `Not for your very first surf. Come once you are a beginner with some practice, on days up to 1 m. For a first time, try ${linked}.`)
+        : T(`中級からの海です。上手な人が集まります。はじめてなら、${linked}が合います。`, `중급부터 맞는 바다예요. 실력자가 모이는 곳이에요. 처음이라면 ${josa(linked, '이', '가')} 맞아요.`, `No, it suits intermediate surfers and up. For a first time, try ${linked}.`)],
     [T('オフショアになるのは、どの風？', '오프쇼어가 되는 바람은?', 'Which wind is offshore here?'), T(`${offshoreWind(b)}です。${b.side}を向いた海なので、陸から海へ吹き、波の面が整いやすくなります。強い日は沖へ流されやすいので注意。くわしくは${go('/kaze/', '風の見かた')}へ。`, `${offshoreWind(b)}이에요. ${dirName(b.side)}쪽을 보는 바다라서 육지에서 바다로 불고, 파도 면이 깔끔해지기 쉬워요. 센 날은 먼바다로 떠내려가기 쉬우니 주의하세요. 자세한 건 ${go('/kaze/', '바람 보는 법')}에서.`, `${offshoreWind(b).replace(/^./, (c) => c.toUpperCase())}. The beach faces ${dirWord(b.side)}, so it blows from land to sea and tends to clean up the waves. Strong offshore wind can carry you out. See ${go('/kaze/', 'reading the wind')}.`)],
     [T('水温は？ 何を着る？', '물 온도는? 무엇을 입어요?', 'How cold is the water?'), T(`${L(sea.name)}の水温は、${cold}ごろに20度を下回ります。その時期は、フルスーツやセミドライが目安。月ごとの服装は${go('/jiki/', '時期と水温')}へ。`, `${L(sea.name)}의 물 온도는 ${cold} 무렵에 20도 아래로 내려가요. 그때는 풀슈트나 세미드라이가 기준이에요. 월별 옷차림은 ${go('/jiki/', '시기와 물 온도')}에서.`, `In ${L(sea.name)} the water is below 20°C from about ${cold}. Expect to need a full or semi-dry suit then. See ${go('/jiki/', 'seasons and water')}.`)],
     b.note && [T('サーフィンができない時期や場所は？', '주의할 시기나 장소는?', 'Any restrictions or hazards?'), `${L(b.note)}${T('。現地の看板と、自治体の案内も確かめてください。', '. 현지 안내판과 지자체 안내도 확인하세요.', '. Check local signs and the city website too.')}`]

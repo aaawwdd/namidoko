@@ -39,5 +39,7 @@ export const AREA_LEAD = {
 };
 export const list = (items) => items.join(T('、', ', ', ', '));
 export const both = (items) => (items.length < 2 ? items.join('') : T(items.join('、'), items.join(', '), `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`));
+// 韓国語の助詞: 最後の字に下の音があれば a、なければ b（タグの中の文字で見る）
+export const josa = (text, a, b) => { const c = text.replace(/<[^>]+>/g, '').at(-1).charCodeAt(0) - 0xac00; return text + (c >= 0 && c < 11172 && c % 28 ? a : b); };
 export const isJa = () => lang() === 'ja';
 export { L };

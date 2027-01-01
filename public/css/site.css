@@ -1,18 +1,18 @@
 :root{--ink:#0B2430;--sub:#435A65;--line:#DAE3E6;--soft:#EDF2F4;--tone:#0C627C;--maru:'Nami Maru','Hiragino Maru Gothic ProN','Kosugi Maru',sans-serif;--spring:cubic-bezier(.3,.8,.3,1)}
 /* 日本語と英数字: scripts/font-ja.sh で、サイトで使う文字だけを取り出したもの */
-@font-face{font-family:'Nami Maru';font-weight:500;font-display:swap;src:url(/font/ja-500.woff2?v=ac737c12) format('woff2');unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}
-@font-face{font-family:'Nami Maru';font-weight:500;font-display:swap;src:url(/font/latin-500.woff2?v=91ca8985) format('woff2');unicode-range:U+0000-10FF,U+1E00-2E7F}
-@font-face{font-family:'Nami Maru';font-weight:700;font-display:swap;src:url(/font/ja-700.woff2?v=d6323a90) format('woff2');unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}
-@font-face{font-family:'Nami Maru';font-weight:700;font-display:swap;src:url(/font/latin-700.woff2?v=f5bd1d14) format('woff2');unicode-range:U+0000-10FF,U+1E00-2E7F}
-@font-face{font-family:'Nami Maru';font-weight:900;font-display:swap;src:url(/font/ja-900.woff2?v=4dbcadb1) format('woff2');unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}
-@font-face{font-family:'Nami Maru';font-weight:900;font-display:swap;src:url(/font/latin-900.woff2?v=f56e851f) format('woff2');unicode-range:U+0000-10FF,U+1E00-2E7F}
+@font-face{font-family:'Nami Maru';font-weight:500;font-display:swap;src:url(/font/ja-500.woff2?v=30d1a039) format('woff2');unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}
+@font-face{font-family:'Nami Maru';font-weight:500;font-display:swap;src:url(/font/latin-500.woff2?v=90028456) format('woff2');unicode-range:U+0000-10FF,U+1E00-2E7F}
+@font-face{font-family:'Nami Maru';font-weight:700;font-display:swap;src:url(/font/ja-700.woff2?v=d0f7a263) format('woff2');unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}
+@font-face{font-family:'Nami Maru';font-weight:700;font-display:swap;src:url(/font/latin-700.woff2?v=a350b848) format('woff2');unicode-range:U+0000-10FF,U+1E00-2E7F}
+@font-face{font-family:'Nami Maru';font-weight:900;font-display:swap;src:url(/font/ja-900.woff2?v=ce4a813b) format('woff2');unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}
+@font-face{font-family:'Nami Maru';font-weight:900;font-display:swap;src:url(/font/latin-900.woff2?v=a6468861) format('woff2');unicode-range:U+0000-10FF,U+1E00-2E7F}
 /* ことばの切りかえに出る「日本語」「한국어」だけの、小さな書体 */
-@font-face{font-family:'Nami Lang';font-weight:700;font-display:swap;src:url(/font/name-ja.woff2?v=abc0b8b9) format('woff2');unicode-range:U+65E5,U+672C,U+8A9E}
-@font-face{font-family:'Nami Lang';font-weight:700;font-display:swap;src:url(/font/name-ko.woff2?v=76ee0adc) format('woff2');unicode-range:U+D55C,U+AD6D,U+C5B4}
+@font-face{font-family:'Nami Lang';font-weight:700;font-display:swap;src:url(/font/name-ja.woff2?v=24a5cec3) format('woff2');unicode-range:U+65E5,U+672C,U+8A9E}
+@font-face{font-family:'Nami Lang';font-weight:700;font-display:swap;src:url(/font/name-ko.woff2?v=2c3aed74) format('woff2');unicode-range:U+D55C,U+AD6D,U+C5B4}
 /* ハングル: scripts/font-ko.sh で、サイトで使う文字だけを取り出したもの */
-@font-face{font-family:'Nami KR';font-weight:500;font-display:swap;src:url(/font/ko-500.woff2?v=70fa93af) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
-@font-face{font-family:'Nami KR';font-weight:700;font-display:swap;src:url(/font/ko-700.woff2?v=66c1d52b) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
-@font-face{font-family:'Nami KR';font-weight:900;font-display:swap;src:url(/font/ko-900.woff2?v=96381f1e) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:'Nami KR';font-weight:500;font-display:swap;src:url(/font/ko-500.woff2?v=1f7d3ab6) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:'Nami KR';font-weight:700;font-display:swap;src:url(/font/ko-700.woff2?v=8d1f5ada) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:'Nami KR';font-weight:900;font-display:swap;src:url(/font/ko-900.woff2?v=69617506) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
 :lang(ko){--maru:'Nami KR','Nami Maru','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 :lang(en){--maru:'Nami Maru','Nunito',ui-rounded,system-ui,sans-serif}
 *{box-sizing:border-box}

@@ -15,7 +15,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/area/chiba/": [
-  "f069349d",
+  "fadd9c2d",
   "2027-01-02"
  ],
  "/area/shonan/": [
@@ -27,7 +27,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/area/tokai/": [
-  "90eab2b7",
+  "507a729c",
   "2027-01-02"
  ],
  "/area/west/": [
@@ -35,7 +35,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/area/miyazaki/": [
-  "0ff5152f",
+  "e50d80ff",
   "2027-01-02"
  ],
  "/umi/ajigaura/": [
@@ -139,11 +139,11 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/tokyo/": [
-  "418a7b65",
+  "854e4206",
   "2027-01-02"
  ],
  "/osaka/": [
-  "f95aa152",
+  "980ccf56",
   "2027-01-02"
  ],
  "/guide/": [
@@ -187,7 +187,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/ko/area/chiba/": [
-  "420e05c6",
+  "6b36a15b",
   "2027-01-02"
  ],
  "/ko/area/shonan/": [
@@ -199,7 +199,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/ko/area/tokai/": [
-  "e8e5c83c",
+  "85f690cb",
   "2027-01-02"
  ],
  "/ko/area/west/": [
@@ -207,7 +207,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/ko/area/miyazaki/": [
-  "3888f1d3",
+  "7b487255",
   "2027-01-02"
  ],
  "/ko/umi/ajigaura/": [
@@ -255,7 +255,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/ko/umi/tatadohama/": [
-  "03c5dace",
+  "4c8be58b",
   "2027-01-02"
  ],
  "/ko/umi/shizunami/": [
@@ -263,7 +263,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/ko/umi/akabane/": [
-  "48cad853",
+  "c5dd4c5c",
   "2027-01-02"
  ],
  "/ko/umi/kounohama/": [
@@ -311,11 +311,11 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/ko/tokyo/": [
-  "f9aaea16",
+  "231eb796",
   "2027-01-02"
  ],
  "/ko/osaka/": [
-  "57223264",
+  "84de5223",
   "2027-01-02"
  ],
  "/ko/guide/": [
@@ -359,7 +359,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/en/area/chiba/": [
-  "ae6d0a7e",
+  "d83ed583",
   "2027-01-02"
  ],
  "/en/area/shonan/": [
@@ -371,7 +371,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/en/area/tokai/": [
-  "8cf8c8ef",
+  "57372dfa",
   "2027-01-02"
  ],
  "/en/area/west/": [
@@ -379,7 +379,7 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/en/area/miyazaki/": [
-  "a91ad8bd",
+  "8e29a18b",
   "2027-01-02"
  ],
  "/en/umi/ajigaura/": [
@@ -483,11 +483,11 @@ export const PAGES = {
   "2027-01-02"
  ],
  "/en/tokyo/": [
-  "fca0749d",
+  "6481ad7f",
   "2027-01-02"
  ],
  "/en/osaka/": [
-  "1ee47e7f",
+  "c30ff688",
   "2027-01-02"
  ],
  "/en/guide/": [

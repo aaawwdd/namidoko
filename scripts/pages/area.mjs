@@ -10,10 +10,10 @@ const VIEW = { ibaraki: '40% 20%', chiba: '60% 34%', shonan: '30% 30%', shizuoka
 const link = (b) => go(`/umi/${b.slug}/`, L(b.name));
 
 const questions = (id, n, mine) => {
-  const easy = mine.filter((b) => b.levels.includes(0)), walk = mine.filter((b) => b.has.includes('walk')), school = mine.filter((b) => b.has.includes('school')), notes = mine.filter((b) => b.note), s = SEA[id];
+  const easy = mine.filter((b) => b.levels.includes(0)), walk = mine.filter((b) => b.has.includes('walk')), school = mine.filter((b) => b.has.includes('school')), notes = mine.filter((b) => b.note), s = SEA[id], same = easy.length === school.length && easy.every((b) => school.includes(b));
   return [
     [T(`${n}で、初心者に合う海は？`, `${n}에서 초보에게 맞는 바다는?`, `Which beaches in ${n} suit beginners?`), easy.length
-      ? T(`${both(easy.map(link))}です。波の予報が0.5メートルまでで、注意報のない日をえらんでください。${school.length ? `スクールがあるのは、${both(school.map(link))}。` : ''}`, `${both(easy.map(link))}. 파도 예보가 0.5미터까지이고 주의보가 없는 날을 고르세요. ${school.length ? `강습이 있는 곳은 ${both(school.map(link))}.` : ''}`, `${both(easy.map(link))}. Pick a day with waves forecast up to 0.5 m and no advisory. ${school.length ? `Lessons are available at ${both(school.map(link))}.` : ''}`)
+      ? T(`${both(easy.map(link))}です。波の予報が0.5メートルまでで、注意報のない日をえらんでください。${same ? 'スクールもあります。' : school.length ? `スクールがあるのは、${both(school.map(link))}。` : ''}`, `${both(easy.map(link))}. 파도 예보가 0.5미터까지이고 주의보가 없는 날을 고르세요. ${same ? '강습도 있어요.' : school.length ? `강습이 있는 곳은 ${both(school.map(link))}.` : ''}`, `${both(easy.map(link))}. Pick a day with waves forecast up to 0.5 m and no advisory. ${same ? 'Lessons are available.' : school.length ? `Lessons are available at ${both(school.map(link))}.` : ''}`)
       : T('はじめての人に合う海は、この地域では紹介していません。', '이 지역에는 처음인 사람에게 소개하는 바다가 없어요.', 'We do not list a first-timer beach in this area.')],
     [T('どの風の日がいい？', '어떤 바람이 좋은 날?', 'Which wind is best?'), T(`陸から海へ吹く風の日は、波の面が整いやすい。${mine.map((b) => `${link(b)}は${offshoreWind(b)}`).join('、')}です。`, `육지에서 바다로 부는 날에 파도 면이 깔끔해지기 쉬워요. ${mine.map((b) => `${link(b)}: ${offshoreWind(b)}`).join(', ')}.`, `Waves tend to be cleaner when the wind blows from land to sea. ${mine.map((b) => `${link(b)}: ${offshoreWind(b)}`).join('; ')}.`)],
     [T('車がなくても行ける？', '차 없이도 갈 수 있어요?', 'Can I go without a car?'), walk.length

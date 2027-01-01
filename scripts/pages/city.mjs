@@ -3,13 +3,14 @@
 // 大阪: 駅探（難波〜和歌山市 約1時間、大阪〜鵜方 2時間48分、難波〜生見のバス 約6時間）
 import { BEACHES } from '../../public/js/beaches.js';
 import { L, T } from '../../public/js/lang.js';
+import { josa } from '../facts.mjs';
 import { FORECAST, article, banner, bar, days, faq, go, head, jmaNote, make, row, site } from '../parts.mjs';
 
 const of = (slug) => BEACHES.find((b) => b.slug === slug);
 const beach = (slug) => go(`/umi/${slug}/`, L(of(slug).name));
 const trip = ([slug, time, way]) => row(of(slug), `<p class="time">${time}</p><p class="sub">${way}</p>`);
 const about = (h, m) => T(`約${h ? `${h}時間` : ''}${m ? `${m}分` : ''}`, `약 ${h ? `${h}시간` : ''}${h && m ? ' ' : ''}${m ? `${m}분` : ''}`, `About ${h ? `${h} h` : ''}${h && m ? ' ' : ''}${m ? `${m} min` : ''}`);
-const board = () => [T('サーフボードは電車にのせられる？', '서핑 보드를 전철에 실을 수 있어요?', 'Can I take a surfboard on the train?'), T('専用の袋に入れれば、のせられる路線が多いです。JR東日本の荷物は、長さ2メートル、縦・横・高さの合計250センチ、重さ30キロまで。長いボードは、先に鉄道会社へ確かめてください。はじめてなら、借りるほうが楽です。', '전용 가방에 넣으면 실을 수 있는 노선이 많아요. JR 동일본의 짐은 길이 2미터, 가로·세로·높이 합계 250센티미터, 무게 30킬로그램까지. 긴 보드는 먼저 철도 회사에 확인하세요. 처음이라면 빌리는 편이 편해요.', 'Most lines allow it if the board is in a board bag. JR East limits luggage to 2 m in length, 250 cm in total dimensions and 30 kg. Check with the railway first for a longboard. If it is your first time, renting is easier.')];
+const board = () => [T('サーフボードは電車にのせられる？', '서핑 보드를 전철에 실을 수 있어요?', 'Can I take a surfboard on the train?'), T('専用の袋に入れれば、のせられる路線が多いです。JRの荷物は、長さ2メートル、縦・横・高さの合計250センチ、重さ30キロまで。長いボードは、先に鉄道会社へ確かめてください。はじめてなら、借りるほうが楽です。', '전용 가방에 넣으면 실을 수 있는 노선이 많아요. JR의 짐은 길이 2미터, 가로·세로·높이 합계 250센티미터, 무게 30킬로그램까지. 긴 보드는 먼저 철도 회사에 확인하세요. 처음이라면 빌리는 편이 편해요.', 'Most lines allow it if the board is in a board bag. JR limits luggage to 2 m in length, 250 cm in total dimensions and 30 kg. Check with the railway first for a longboard. If it is your first time, renting is easier.')];
 
 const build = ({ p, h1, title, description, trips, lead, questions, more }) => make(p, () => ({
   title: `${title}｜${site()}`, description, share: p.replaceAll('/', ''), script: 'live', preload: FORECAST, data: article(title, p),
@@ -43,7 +44,7 @@ export const tokyo = () => build({
     ['shirahama', about(3, 0), T('東京駅 → 特急踊り子 伊豆急下田駅（約2時間40分）→ バス約10分', '도쿄역 → 특급 오도리코 이즈큐시모다역(약 2시간 40분) → 버스 약 10분', 'Tokyo Station → Izukyu-Shimoda (Odoriko limited express, about 2 h 40 min) → 10 min by bus')]
   ],
   questions: () => [
-    [T('東京から近くて、初心者に合う海は？', '도쿄에서 가깝고 초보에게 맞는 바다는?', 'Which beach near Tokyo is best for beginners?'), T(`${beach('kugenuma')}と${beach('tsujido')}です。東京駅から約1時間15分で、駅から歩けます。スクールを受けるなら、駅から近い${beach('onjuku')}も合います。`, `${beach('kugenuma')}과 ${beach('tsujido')}예요. 도쿄역에서 약 1시간 15분이고 역에서 걸어갈 수 있어요. 강습을 받는다면 역에서 가까운 ${beach('onjuku')}도 잘 맞아요.`, `${beach('kugenuma')} and ${beach('tsujido')}. Both are about 1 h 15 min from Tokyo Station and within walking distance of a station. For lessons, ${beach('onjuku')} is also a good choice.`)],
+    [T('東京から近くて、初心者に合う海は？', '도쿄에서 가깝고 초보에게 맞는 바다는?', 'Which beach near Tokyo is best for beginners?'), T(`${beach('kugenuma')}と${beach('tsujido')}です。東京駅から約1時間15分で、駅から歩けます。スクールを受けるなら、駅から近い${beach('onjuku')}も合います。`, `${josa(beach('kugenuma'), '과', '와')} ${josa(beach('tsujido'), '이에요', '예요')}. 도쿄역에서 약 1시간 15분이고 역에서 걸어갈 수 있어요. 강습을 받는다면 역에서 가까운 ${beach('onjuku')}도 잘 맞아요.`, `${beach('kugenuma')} and ${beach('tsujido')}. Both are about 1 h 15 min from Tokyo Station and within walking distance of a station. For lessons, ${beach('onjuku')} is also a good choice.`)],
     [T('日帰りでもできる？', '당일치기도 돼요?', 'Can I do it as a day trip?'), T('湘南と千葉なら、日帰りで行けます。朝は風が弱い日が多いので、早く着くほど楽です。冬は日の入が16時半ごろなので、帰りの時間を先に決めてください。', '쇼난과 지바는 당일치기로 갈 수 있어요. 아침에는 바람이 약한 날이 많아서 일찍 도착할수록 편해요. 겨울에는 오후 4시 반 무렵 해가 지니, 돌아올 시간을 먼저 정하세요.', 'Yes, for Shonan and Chiba. Mornings often have lighter wind, so an early start helps. In winter the sun sets at around 4:30 pm, so plan your return first.')],
     board(),
     [T('湘南と千葉、どっちがいい？', '쇼난과 지바, 어디가 좋아요?', 'Shonan or Chiba?'), T(`はじめてなら、近くて波が小さい日の多い${go('/area/shonan/', '湘南')}。波に乗れるようになったら、うねりの届く${go('/area/chiba/', '千葉')}へ。`, `처음이라면 가깝고 작은 파도가 많은 ${go('/area/shonan/', '쇼난')}. 파도를 탈 수 있게 되면 너울이 들어오는 ${go('/area/chiba/', '지바')}로.`, `For a first surf, ${go('/area/shonan/', 'Shonan')}: it is closer and often smaller. Once you can ride, ${go('/area/chiba/', 'Chiba')} gets more swell.`)]
