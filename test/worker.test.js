@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { partOf } from '../src/index.js';
+import worker, { tell, partOf } from '../src/index.js';
 import { FORECAST, WARNING } from './sample.js';
 
 console.error = () => {}; // 読めないときの記録は、テストでは出さない
@@ -76,4 +76,20 @@ test('Worker: 決まった時刻には4つの組を順番に読み、ほかの�
     for (const [id, a] of Object.entries(now)) assert.equal(a.checked === past, partOf(id) > part, id);
   }
   assert.equal(read, 10);
+});
+
+test('IndexNow: 変わったページだけを1回知らせ、断られたら待つ', async (t) => {
+  const kept = {}, env = { DATA: { get: async (k, as) => (as === 'json' ? JSON.parse(kept[k] ?? 'null') : kept[k] ?? null), put: async (k, v) => { kept[k] = v; } } }, sent = [];
+  let status = 200;
+  t.mock.method(globalThis, 'fetch', async (url, init) => { sent.push([url, JSON.parse(init.body)]); return new Response('', { status }); });
+  const site = { KEY: 'abc', ORIGIN: 'https://example.jp', PAGES: { '/': ['1', ''], '/umi/': ['2', ''] } };
+  assert.equal(await tell(env, site), 2);
+  assert.deepEqual(sent[0][1], { host: 'example.jp', key: 'abc', keyLocation: 'https://example.jp/abc.txt', urlList: ['https://example.jp/', 'https://example.jp/umi/'] });
+  assert.equal(await tell(env, site), 0);
+  site.PAGES['/umi/'] = ['3', ''];
+  status = 429;
+  assert.equal(await tell(env, site), 1);
+  assert.deepEqual(sent[1][1].urlList, ['https://example.jp/umi/']);
+  assert.equal(await tell(env, site), 0);
+  assert.equal(sent.length, 2);
 });

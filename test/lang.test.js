@@ -4,6 +4,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { AREAS, BEACHES, BOTTOM, HAS, LEVELS, MAPS, REGIONS, TIDES } from '../public/js/beaches.js';
 import { say, warnName } from '../public/js/jma-words.js';
 import { LANGS, use } from '../public/js/lang.js';
+import { offshoreFrom, windSide } from '../public/js/rules.js';
+import { SEA, band } from '../scripts/facts.mjs';
+import { KEY, PAGES } from '../src/pages.js';
 import { tidy } from '../src/jma.js';
 import { FORECAST } from './sample.js';
 
@@ -69,4 +72,24 @@ test('検索: 見つからないページだけは、検索に出さない', () 
   }
   assert.ok(!/noindex/i.test(readFileSync(new URL('../public/_headers', import.meta.url), 'utf8')));
   assert.ok(!/Disallow: \//.test(readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')));
+});
+
+test('風と水温: 海の向きから陸の風を決め、月ごとの水温を正しく分ける', () => {
+  assert.equal(offshoreFrom(180), '北'); assert.equal(offshoreFrom(90), '西'); assert.equal(offshoreFrom(110), '西北西');
+  assert.equal(windSide('北', 180), 'off'); assert.equal(windSide('南', 180), 'on'); assert.equal(windSide('東', 180), 'side'); assert.equal(windSide(undefined, 180), null);
+  for (const b of BEACHES) assert.equal(windSide(offshoreFrom(b.facing), b.facing), 'off', b.slug);
+  assert.deepEqual([2, 5, 6, 10, 11, 12].map((m) => band('ibaraki', m)), [0, 1, 2, 2, 1, 1]);
+  assert.deepEqual([1, 4, 12].map((m) => band('miyazaki', m)), [1, 2, 2]);
+  assert.deepEqual(Object.keys(SEA).sort(), Object.keys(REGIONS).sort());
+});
+test('案内: どのページからも、地域と読みものへ行ける。リンク切れがない', () => {
+  const all = new Set(pages('../public/').map((f) => `/${f.replace(/index\.html$/, '')}`));
+  for (const f of pages('../public/')) {
+    const html = readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
+    for (const id of Object.keys(REGIONS)) assert.ok(html.includes(`/area/${id}/"`), `${f} -> ${id}`);
+    for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) assert.ok(all.has(href) || href.startsWith('/font/'), `${f} -> ${href}`);
+    assert.equal(html.match(/<h1/g)?.length, 1, `${f}: h1`);
+  }
+  for (const p of Object.keys(PAGES)) assert.ok(all.has(p), p);
+  assert.equal(readFileSync(new URL(`../public/${KEY}.txt`, import.meta.url), 'utf8'), KEY);
 });

@@ -1,5 +1,6 @@
 // 見た目の確認用。2026年12月25日5時の予報を返す。
 import { createServer } from 'node:http';
+import { brotliCompressSync, constants } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { extname, normalize } from 'node:path';
 import { AREAS, TIDES } from '../public/js/beaches.js';
@@ -20,6 +21,9 @@ createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://x');
   if (pathname === '/api/forecast') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(data));
   const path = normalize(pathname.endsWith('/') ? `${pathname}index.html` : pathname);
-  try { res.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'text/plain' }).end(await readFile(new URL(`../public${path}`, import.meta.url))); }
+  try { // 本番と同じように、文字のファイルは小さくして返す
+    const body = await readFile(new URL(`../public${path}`, import.meta.url)), br = /html|css|js/.test(extname(path)) && /br/.test(req.headers['accept-encoding'] ?? '');
+    res.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'text/plain', ...(br && { 'Content-Encoding': 'br' }) }).end(br ? brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }) : body);
+  }
   catch { res.writeHead(404, { 'Content-Type': TYPES['.html'] }).end(await readFile(new URL('../public/404.html', import.meta.url))); }
 }).listen(8788, () => console.log('http://localhost:8788'));

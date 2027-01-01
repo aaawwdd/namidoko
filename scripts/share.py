@@ -16,6 +16,17 @@ PAGES = {
   'guide': (['はじめての\nサーフィン', '처음 만나는\n서핑', 'Your first\nsurf'], ['立ち方も、海のえらび方も、絵でわかる', '서는 법도 바다 고르는 법도 그림으로', 'How to stand and where to go, in pictures'], 'puka', 'puka'),
   'quiz': (['海のルール、\nいくつ知ってる？', '바다 규칙,\n몇 개나 알아요?', 'How well do you\nknow the rules?'], ['10問のクイズでうでだめし', '10문제 퀴즈로 실력 확인', 'Try the 10-question quiz'], 'gan', 'gan'),
 }
+# 読みものと、行ける海
+PAGES |= {
+  'hajimekata': (['はじめての1回、\nどうする？', '첫 서핑,\n어떻게 시작할까?', 'How to start\nsurfing'], ['費用・持ち物・一人でも50代でも', '비용·준비물, 혼자서도 50대도', 'Cost, gear and lessons in Japan'], 'puka', 'puka'),
+  'jiki': (['サーフィンの\n時期はいつ？', '서핑하기 좋은\n시기는 언제?', 'Best time to\nsurf in Japan'], ['水温・服装・台風の早見表', '물 온도·옷차림·태풍 표', 'Water, wetsuits and typhoons'], 'sui', 'sui'),
+  'kaze': (['風速は\n何メートルまで？', '바람은 몇\n미터까지 괜찮아?', 'How windy is\ntoo windy?'], ['風速の目安とオフショア', '풍속 기준과 오프쇼어', 'Offshore, onshore and wind speed'], 'nori', 'nori'),
+  'shio': (['満潮と干潮、\nいつがいい？', '만조와 간조,\n언제가 좋을까?', 'High tide or\nlow tide?'], ['きょうの潮見表つき', '오늘 물때표와 함께', 'With today’s tide times'], 'sui', 'sui'),
+  'tokyo': (['東京から\n行ける海', '도쿄에서\n가는 서핑 바다', 'Surf near\nTokyo'], ['電車で近い順に7つ', '전철로 가까운 순 7곳', '7 beaches by train'], 'nori', 'nori'),
+  'osaka': (['大阪から\n行ける海', '오사카에서\n가는 서핑 바다', 'Surf near\nOsaka'], ['磯ノ浦・国府の浜・四国', '이소노우라·고노하마·시코쿠', 'Isonoura, Kounohama, Shikoku'], 'puka', 'puka'),
+}
+R = json.loads(subprocess.check_output(['node', '-e', "import('./public/js/beaches.js').then(m=>console.log(JSON.stringify(Object.entries(m.REGIONS).map(([id,r])=>[id,r.name,(m.BEACHES.find(b=>b.region===id&&b.levels.includes(0))??m.BEACHES.find(b=>b.region===id)).pose]))))"], cwd=ROOT))
+for id, n, pose in R: PAGES[f'area-{id}'] = ([f'{n[0]}の\nサーフィン', f'{n[1]}\n서핑', f'Surfing in\n{n[2]}'], ['海ごとの波と風をくらべる', '바다별 파도와 바람 비교', 'Compare waves and wind'], pose, pose)
 VIEW = ['50% 30%', '30% 55%', '70% 20%', '40% 80%', '20% 40%']
 
 def card(i, small, big, line, pose, view):

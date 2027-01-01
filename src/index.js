@@ -1,6 +1,7 @@
 import { AREAS, BEACHES } from '../public/js/beaches.js';
 import { jstDate } from '../public/js/rules.js';
 import { parseForecast, parseTide, parseWarnings } from './jma.js';
+import * as site from './pages.js';
 
 const KEY = 'snapshot-2'; // 保存する形が変わったら、番号を上げる。
 const MINUTE = 60e3;
@@ -66,6 +67,23 @@ export async function refresh(env, old, parts = PARTS, now = Date.now()) {
   return snapshot;
 }
 
+// 文が変わったページだけを、IndexNow で検索エンジン（Bing・Naver など）に知らせる。Google は sitemap.xml を見に来る。
+export async function tell(env, { KEY: key, ORIGIN, PAGES } = site) {
+  const [told, wait] = await Promise.all([env.DATA.get('told', 'json'), env.DATA.get('told-wait')]);
+  const changed = Object.keys(PAGES).filter((p) => told?.[p] !== PAGES[p][0]);
+  if (wait || !changed.length) return 0;
+  const res = await fetch('https://api.indexnow.org/indexnow', {
+    method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({ host: new URL(ORIGIN).host, key, keyLocation: `${ORIGIN}/${key}.txt`, urlList: changed.map((p) => ORIGIN + p) })
+  });
+  await res.body?.cancel();
+  console.log(JSON.stringify({ message: 'indexnow', status: res.status, pages: changed.length }));
+  // 断られたら、1日あけてからもう一度。
+  if (res.ok) await env.DATA.put('told', JSON.stringify(Object.fromEntries(Object.entries(PAGES).map(([p, [mark]]) => [p, mark]))));
+  else await env.DATA.put('told-wait', String(res.status), { expirationTtl: 86400 });
+  return changed.length;
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (new URL(request.url).pathname !== '/api/forecast') return env.ASSETS.fetch(request);
@@ -80,5 +98,6 @@ export default {
   async scheduled(controller, env) {
     const part = Math.floor(new Date(controller.scheduledTime).getUTCMinutes() / 7.5) % PARTS.length; // 3分は0、10分は1、18分は2、25分は3、33分はまた0
     await refresh(env, await attempt('read', () => env.DATA.get(KEY, 'json'), null), [part]);
+    if (new Date(controller.scheduledTime).getUTCMinutes() === 55) await attempt('indexnow', () => tell(env), 0);
   }
 };

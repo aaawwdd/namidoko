@@ -14,6 +14,7 @@ ${head(T('出典・見かた', '출처·보는 법', 'Sources'))}
     `${T('風と波', '바람과 파도', 'Wind and waves')}${T('：', ': ', ': ')}${jma()} ${link('https://www.jma.go.jp/bosai/forecast/', '天気予報')}`,
     `${T('警報・注意報', '경보·주의보', 'Warnings and advisories')}${T('：', ': ', ': ')}${jma()} ${link('https://www.jma.go.jp/bosai/warning/', '気象警報・注意報')}`,
     `${T('潮', '물때', 'Tides')}${T('：', ': ', ': ')}${jma()} ${link('https://www.data.jma.go.jp/kaiyou/db/tide/suisan/index.php', '潮位表')}`,
+    `${T('水温の時期', '물 온도 시기', 'Water temperature periods')}${T('：', ': ', ': ')}${link('https://www.mlit.go.jp/maritime/content/ichiran.pdf', T('国土交通省 海面水温 一覧表', '일본 국토교통성 해면 수온표', 'MLIT sea surface temperature list'))}`,
     T('日の出・日の入：海の位置から計算した時刻です。', '일출·일몰: 바다의 위치로 계산한 시각이에요.', 'Sunrise and sunset are calculated from each beach’s position.'),
     lang() !== 'ja' && T('', '예보와 경보의 한국어는 이 사이트가 번역한 것입니다. 공식 정보는 일본어 원문이에요.', 'English wording of forecasts and warnings is translated by this site. The Japanese original is the official text.'),
     lang() !== 'ja' && T('', '모든 시각은 일본 시간이에요. 한국과 같아요.', 'All times are Japan Standard Time (UTC+9).')
@@ -34,10 +35,11 @@ ${head(T('出典・見かた', '출처·보는 법', 'Sources'))}
 <section class="card"><h2>${T('写真と絵', '사진과 그림', 'Photos and artwork')}</h2>${list([
     T(`海の写真：Nattu Adnan（${link('https://unsplash.com/photos/Ai2TRdvI6gM', 'Unsplash')}）。イメージ写真で、紹介している海ではありません。`, `바다 사진: Nattu Adnan(${link('https://unsplash.com/photos/Ai2TRdvI6gM', 'Unsplash')}). 이미지 사진이고, 소개하는 바다가 아니에요.`, `Sea photo: Nattu Adnan (${link('https://unsplash.com/photos/Ai2TRdvI6gM', 'Unsplash')}). It is illustrative and not one of the beaches listed.`),
     T('ラッコの絵とロゴ：ナミドコのオリジナル。文字は Cherry Bomb One（SIL Open Font License）をもとに作りました。', '해달 그림과 로고: 나미도코 오리지널. 글자는 Cherry Bomb One(SIL Open Font License)을 바탕으로 만들었어요.', 'Otter artwork and logo: original to Namidoko. Lettering is based on Cherry Bomb One (SIL Open Font License).'),
+    T(`文字の書体：Zen Maru Gothic を、使う文字だけにしたもの（${link('/font/OFL-zen.txt', 'SIL Open Font License')}）。`, `일본어·숫자 글꼴: Zen Maru Gothic을 줄여 만든 것(${link('/font/OFL-zen.txt', 'SIL Open Font License')}).`, `Typeface: a subset of Zen Maru Gothic (${link('/font/OFL-zen.txt', 'SIL Open Font License')}).`),
     lang() === 'ko' && `한글 글꼴: 네이버 나눔스퀘어라운드를 줄여 만든 것(${link('/font/OFL.txt', 'SIL Open Font License')}).`,
     T('地図の海岸線：Natural Earth（パブリックドメイン）。位置はおおよそです。', '지도의 해안선: Natural Earth(퍼블릭 도메인). 위치는 대략적이에요.', 'Map coastline: Natural Earth (public domain). Positions are approximate.')
   ])}</section>
-<section class="card"><h2>${T('保存する情報', '저장하는 정보', 'What is stored')}</h2><p>${T('えらんだことばとレベル、お気に入り、スタンプ、持ち物のチェックを、お使いのブラウザーの中だけに保存します。「近い順」で使う位置も、端末の中で計算するだけで、どこにも送りません。', '고른 언어와 레벨, 즐겨찾기, 스탬프, 준비물 체크는 이 브라우저 안에만 저장해요. ‘가까운 순’에 쓰는 위치도 기기 안에서 계산할 뿐, 어디에도 보내지 않아요.', 'Your language, level, favourites, stamps and packing list are stored only in this browser. The location used for “Nearest to me first” is used only on your device and never sent anywhere.')}</p></section>
+<section class="card"><h2>${T('保存する情報', '저장하는 정보', 'What is stored')}</h2><p>${T('えらんだことばとレベル、お気に入り、スタンプ、持ち物のチェックを、お使いのブラウザーの中だけに保存します。「近い順」で使う位置も、端末の中で計算するだけで、どこにも送りません。', '고른 언어와 레벨, 즐겨찾기, 스탬프, 준비물 체크는 이 브라우저 안에만 저장해요. ‘가까운 순’에 쓰는 위치도 기기 안에서 계산할 뿐, 어디에도 보내지 않아요.', 'Your language, level, favourites, stamps and packing list are stored only in this browser. The location used for “Nearest to me first” is used only on your device and never sent anywhere.')}</p><p>${T('訪問の数は Cloudflare Web Analytics で数えています。クッキーは使わず、だれが見たかはわかりません。', '방문 수는 Cloudflare Web Analytics로 세고 있어요. 쿠키는 쓰지 않고, 누가 봤는지는 알 수 없어요.', 'Visits are counted with Cloudflare Web Analytics, which uses no cookies and does not tell us who you are.')}</p></section>
 </main>`
 }));
 

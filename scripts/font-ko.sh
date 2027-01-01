@@ -19,6 +19,11 @@ for name, weight in (('R', 500), ('B', 700), ('EB', 900)):
     s = subset.Subsetter(o); s.populate(unicodes=[ord(c) for c in chars]); s.subset(font)
     for i, v in ((1, 'Nami KR'), (2, 'Regular'), (4, f'Nami KR {weight}'), (6, f'NamiKR-{weight}')): font['name'].setName(v, i, 3, 1, 0x409)
     font.flavor = 'woff2'; font.save(f'public/font/ko-{weight}.woff2')
+font = TTFont(f'{sys.argv[1]}/NanumSquareRoundB.ttf') # ことばの切りかえ用
+o = subset.Options(); o.hinting = False; o.layout_features = []; o.name_IDs = [0, 13, 14]
+s = subset.Subsetter(o); s.populate(unicodes=[ord(c) for c in '한국어']); s.subset(font)
+for i, v in ((1, 'Nami Lang'), (2, 'Regular'), (4, 'Nami Lang'), (6, 'NamiLang')): font['name'].setName(v, i, 3, 1, 0x409)
+font.flavor = 'woff2'; font.save('public/font/name-ko.woff2')
 print(len(chars), 'characters')
 PY
 rm -rf "$tmp"

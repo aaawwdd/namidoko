@@ -19,6 +19,16 @@ export function sunTimes([lat, lon], date) {
 }
 export const clock = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 
+// ---- 風と岸の向き
+export const DIR16 = '北 北北東 北東 東北東 東 東南東 南東 南南東 南 南南西 南西 西南西 西 西北西 北西 北北西'.split(' ');
+export const degrees = (dir) => DIR16.indexOf(dir) * 22.5;
+export const offshoreFrom = (facing) => DIR16[Math.round((facing + 180) / 22.5) % 16]; // 陸からまっすぐ吹く風
+export const windSide = (dir, facing) => { // off 陸から / on 海から / side 岸に沿って
+  if (!DIR16.includes(dir)) return null;
+  const c = Math.cos((degrees(dir) + 180 - facing) * Math.PI / 180);
+  return c > 0.5 ? 'off' : c < -0.5 ? 'on' : 'side';
+};
+
 const HOUR = 3600e3;
 const STALE = 14 * HOUR; // 発表は5時・11時・17時。最長12時間あくので、少し余裕をみる。
 const UNCHECKED = 3 * HOUR; // これより長く確認できていない警報・注意報は信用しない。

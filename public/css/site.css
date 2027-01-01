@@ -1,10 +1,20 @@
-:root{--ink:#0B2430;--sub:#435A65;--line:#DAE3E6;--soft:#EDF2F4;--tone:#0C627C;--maru:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Kosugi Maru',sans-serif;--spring:cubic-bezier(.3,.8,.3,1)}
+:root{--ink:#0B2430;--sub:#435A65;--line:#DAE3E6;--soft:#EDF2F4;--tone:#0C627C;--maru:'Nami Maru','Hiragino Maru Gothic ProN','Kosugi Maru',sans-serif;--spring:cubic-bezier(.3,.8,.3,1)}
+/* 日本語と英数字: scripts/font-ja.sh で、サイトで使う文字だけを取り出したもの */
+@font-face{font-family:'Nami Maru';font-weight:500;font-display:swap;src:url(/font/ja-500.woff2?v=ac737c12) format('woff2');unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}
+@font-face{font-family:'Nami Maru';font-weight:500;font-display:swap;src:url(/font/latin-500.woff2?v=91ca8985) format('woff2');unicode-range:U+0000-10FF,U+1E00-2E7F}
+@font-face{font-family:'Nami Maru';font-weight:700;font-display:swap;src:url(/font/ja-700.woff2?v=d6323a90) format('woff2');unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}
+@font-face{font-family:'Nami Maru';font-weight:700;font-display:swap;src:url(/font/latin-700.woff2?v=f5bd1d14) format('woff2');unicode-range:U+0000-10FF,U+1E00-2E7F}
+@font-face{font-family:'Nami Maru';font-weight:900;font-display:swap;src:url(/font/ja-900.woff2?v=4dbcadb1) format('woff2');unicode-range:U+3000-30FF,U+3400-9FFF,U+FF00-FFEF}
+@font-face{font-family:'Nami Maru';font-weight:900;font-display:swap;src:url(/font/latin-900.woff2?v=f56e851f) format('woff2');unicode-range:U+0000-10FF,U+1E00-2E7F}
+/* ことばの切りかえに出る「日本語」「한국어」だけの、小さな書体 */
+@font-face{font-family:'Nami Lang';font-weight:700;font-display:swap;src:url(/font/name-ja.woff2?v=abc0b8b9) format('woff2');unicode-range:U+65E5,U+672C,U+8A9E}
+@font-face{font-family:'Nami Lang';font-weight:700;font-display:swap;src:url(/font/name-ko.woff2?v=76ee0adc) format('woff2');unicode-range:U+D55C,U+AD6D,U+C5B4}
 /* ハングル: scripts/font-ko.sh で、サイトで使う文字だけを取り出したもの */
-@font-face{font-family:'Nami KR';font-weight:500;font-display:swap;src:url(/font/ko-500.woff2?v=edcdac59) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
-@font-face{font-family:'Nami KR';font-weight:700;font-display:swap;src:url(/font/ko-700.woff2?v=fc0b2af7) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
-@font-face{font-family:'Nami KR';font-weight:900;font-display:swap;src:url(/font/ko-900.woff2?v=ab3f8c04) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
-:lang(ko){--maru:'Nami KR','Zen Maru Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-:lang(en){--maru:'Zen Maru Gothic','Nunito',ui-rounded,system-ui,sans-serif}
+@font-face{font-family:'Nami KR';font-weight:500;font-display:swap;src:url(/font/ko-500.woff2?v=70fa93af) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:'Nami KR';font-weight:700;font-display:swap;src:url(/font/ko-700.woff2?v=66c1d52b) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:'Nami KR';font-weight:900;font-display:swap;src:url(/font/ko-900.woff2?v=96381f1e) format('woff2');unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+:lang(ko){--maru:'Nami KR','Nami Maru','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+:lang(en){--maru:'Nami Maru','Nunito',ui-rounded,system-ui,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:#E8EFF1;color:var(--ink);font-family:var(--maru);font-weight:500;-webkit-text-size-adjust:100%}
 h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0;padding:0}ol,ul{list-style:none}
@@ -52,7 +62,7 @@ button:focus-visible,a:focus-visible,.check input:focus-visible{outline:3px soli
 .pan{position:absolute;z-index:-1;left:50%;top:0;height:max(250%,1120px);min-width:150%;aspect-ratio:4/3;transform:translate(-62%,-4%)}
 .pan img{width:100%;height:100%;object-fit:cover;display:block;animation:breathe 11s ease-in-out infinite alternate}
 .shine{position:absolute;z-index:-1;inset:0;overflow:hidden;opacity:.24;mix-blend-mode:soft-light}
-.shine b{position:absolute;background:url(/img/light.webp?v=3dc0e0f2) 0 0/420px}
+.shine b{position:absolute}.lit .shine b{background:#fff;-webkit-mask:url(/img/light.webp?v=7615fded) 0 0/420px;mask:url(/img/light.webp?v=7615fded) 0 0/420px}
 .shine b:first-child{inset:0 -420px -420px 0;animation:driftA 38s linear infinite}
 .shine b:last-child{inset:0 0 -420px -420px;animation:driftB 53s linear infinite}
 .core{position:absolute;left:0;top:44px;width:100%;aspect-ratio:1000/952}
@@ -125,7 +135,7 @@ dt{font-size:12px;color:var(--sub);line-height:1.5}
 .lang summary::after{content:"";position:absolute;inset:-6px}
 .lang summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .lang>div{position:absolute;left:0;top:40px;min-width:148px;padding:6px;border-radius:20px;background:#fff;box-shadow:0 14px 40px rgba(2,27,41,.3);display:flex;flex-direction:column}
-.lang>div a{height:44px;padding:0 16px;border-radius:14px;font-size:15px;font-family:'Zen Maru Gothic','Nami KR',sans-serif;display:flex;align-items:center;text-decoration:none}
+.lang>div a{height:44px;padding:0 16px;border-radius:14px;font-size:15px;font-family:'Nami Lang','Nami Maru',sans-serif;display:flex;align-items:center;text-decoration:none}
 .lang>div [aria-current]{background:var(--soft)}
 .head{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px}.head .lang{margin-right:4px}.head .lang>div{left:auto;right:0}
 .cover .lang{position:absolute;left:20px;top:66px;color:var(--ink)}
@@ -333,3 +343,73 @@ input[type=range]:focus-visible{outline:3px solid var(--ink);outline-offset:2px;
 @keyframes rise{from{transform:translateY(18px)}}
 @keyframes pop{40%{transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* トップの下と、地域のカード */
+.home{min-height:calc(100vh - 46px);min-height:calc(100svh - 46px)}
+.home .sheet{margin-bottom:38px}
+.below{z-index:4;margin-top:-26px;padding-top:20px;border-radius:30px 30px 0 0;background:#E8EFF1;max-width:none;gap:16px}
+.below>*{width:100%;max-width:1080px;margin-left:auto;margin-right:auto}
+.below h1{margin-top:0;margin-bottom:0;padding:0 10px;font-size:20px;font-weight:900;line-height:1.45}
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.areas a{position:relative;display:block;min-height:112px;padding:16px 16px 14px;border-radius:26px;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(150deg,color-mix(in srgb,var(--tone),#3FC1DA 46%),var(--tone));box-shadow:0 10px 26px rgba(2,27,41,.14)}
+.areas strong{display:block;font-size:20px;font-weight:900;line-height:1.35;position:relative;z-index:1}.areas span{display:block;font-size:13px;font-weight:700;opacity:.92}
+.areas em{position:relative;z-index:1;display:inline-block;margin-top:8px;padding:2px 10px;border-radius:12px;background:#FFD766;color:var(--ink);font-style:normal;font-size:12px;font-weight:700;line-height:1.6}
+.areas img{position:absolute;right:-2px;bottom:-12px;width:78px;height:78px;filter:drop-shadow(0 4px 6px rgba(2,27,41,.3))}
+.areas li:last-child:nth-child(odd){grid-column:1/-1}
+.wide .tile img{aspect-ratio:4/3;object-fit:cover}
+/* 下の案内 */
+.site{background:#0A3A52;color:#E9F4F7;margin-top:12px;padding:34px 20px 30px}
+.site>div{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
+.site h2{margin:0 0 6px;font-size:13px;font-weight:700;color:#8FD3E3}
+.site ul a{display:inline-flex;align-items:center;min-height:40px;font-size:15px;font-weight:700;line-height:1.4;text-decoration:none}.site ul a:hover{text-decoration:underline;text-underline-offset:4px}.site [aria-current]{color:#FFD766}
+.site p{max-width:1060px;margin:22px auto 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);display:flex;flex-wrap:wrap;gap:0 20px;font-size:13px}.site p a{min-height:40px;display:inline-flex;align-items:center}
+.site a:focus-visible{outline-color:#FFD766}
+@media (min-width:700px){.areas{grid-template-columns:repeat(4,minmax(0,1fr))}.areas li:last-child:nth-child(odd){grid-column:auto}.site>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.home{min-height:max(calc(100vh - 56px),720px)}.home .sheet{margin:0;bottom:62px}.below{margin-top:-30px;padding-top:34px}.below h1{font-size:28px}.areas{gap:14px}.areas a{min-height:140px;padding:20px}.areas strong{font-size:24px}.areas img{width:112px;height:112px}}
+
+/* 予報つきの一覧 */
+.cover.low{height:272px}.cover.low .otter{right:-34px;top:36px;width:270px;height:270px}
+.area h1{white-space:normal;font-size:25px;line-height:1.3}.area h1 b{display:block;font-size:46px;font-weight:900;line-height:1.2}.area h1 small{display:block;font-size:20px}
+:lang(ko) .area h1 b,:lang(en) .area h1 b{font-size:40px}.area.tight h1 b{font-size:33px}.head h1.long{font-size:28px}:lang(ko) .head h1.long{font-size:26px}
+.say{font-weight:700}
+.sea{display:flex;flex-direction:column}
+.sea li{border-top:1px solid var(--line)}.sea li:first-child{border:0}
+.sea a{display:block;padding:15px 0;text-decoration:none}.sea li:first-child a{padding-top:2px}.sea li:last-child a{padding-bottom:2px}
+.sea .top{display:flex;align-items:center;justify-content:space-between;gap:10px}.sea strong{font-size:19px;font-weight:900;line-height:1.4}
+.card .sea p{line-height:1.55}.card .sea .sub{font-size:13px;color:var(--sub)}.card .sea .now{margin-top:3px;font-size:15px;font-weight:700}
+.card .sea .time{font-size:24px;font-weight:900;color:var(--tone);line-height:1.35}
+.trips .top{flex-direction:row}
+.side{flex:none;height:28px;padding:0 12px;border-radius:14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;background:var(--soft);color:var(--sub);white-space:nowrap}
+.side[data-side=off]{background:#CFF0DF;color:#0B5A3C}.side[data-side=on]{background:#FBE0C4;color:#7A3C08}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:9px}
+.mini li{border:0;border-radius:14px;padding:6px 2px 5px;background:var(--soft);color:#526771;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;line-height:1.4}
+.mini svg{width:26px;height:15px}.mini .on{background:var(--tone);color:#fff}
+.spot dl{display:grid;gap:2px;margin-top:8px}.spot dl div{display:flex;gap:10px;font-size:13px;line-height:1.5}.spot dt{flex:none;min-width:44px;line-height:inherit}.spot dd{font-weight:700}:lang(ko) .spot dt{min-width:58px}:lang(en) .spot dt{min-width:62px}
+/* 質問と答え */
+.faq{gap:0}.faq>h2{margin-bottom:8px}
+.faq details{border-top:1px solid var(--line)}
+.faq summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 0;cursor:pointer;list-style:none}.faq summary::-webkit-details-marker{display:none}
+.faq h3{flex:1;margin:0;font-size:16px;font-weight:700;line-height:1.5}
+.faq summary::after{content:"";flex:none;width:10px;height:10px;margin:0 6px 4px 0;border:solid var(--tone);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .3s}.faq [open]>summary::after{transform:translateY(4px) rotate(225deg)}
+.faq summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:8px}
+.card.faq p{padding:0 0 18px;color:#2B424C}
+.faq p a,.steps p a,.steps3 a{font-weight:700;color:var(--tone);text-underline-offset:3px}
+/* 読みもの */
+.intro{padding:0 10px;font-size:18px;font-weight:700;line-height:1.65}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:10px 6px;border-top:1px solid var(--line);text-align:left;line-height:1.45;vertical-align:middle}.tbl tbody th{font-weight:700}
+.tbl thead th{border:0;padding-top:0;font-size:12px;font-weight:500;color:var(--sub)}.tbl th:first-child{padding-left:0}.tbl td:last-child{padding-right:0}
+.tbl .now>*{background:#FFF3CC}.tbl .now th{border-radius:10px 0 0 10px;padding-left:6px}.tbl .now td:last-child{border-radius:0 10px 10px 0}
+.cal{font-size:13px}.cal th,.cal td{padding:8px 3px}.cal td{white-space:nowrap}.cal td:nth-child(2){white-space:normal}.cal thead th{white-space:nowrap}.cal i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.cal .t{font-weight:700;font-feature-settings:"tnum"}.cal .t::before{content:"";display:inline-block;width:5px;height:16px;border-radius:3px;margin-right:5px;vertical-align:-3px;background:var(--t)}.t0{--t:#123B50}.t1{--t:#4FB4CC}.t2{--t:#F2A65A}
+.scale td{font-size:14px}.scale .num{white-space:nowrap}.lamp{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:#2E9C6E}.lamp.l1{background:#9CBF3B}.lamp.l2{background:#F2A65A}.lamp.l3{background:#D8452E}
+.tides a{text-underline-offset:3px;text-decoration-color:#B9C8CE}.tides td{white-space:pre;font-weight:700;width:1%;padding-left:14px}.tides thead th+th{padding-left:14px}.tides th{text-wrap:pretty}
+.three{display:grid;gap:12px}.pic-card{padding:0 0 20px;overflow:hidden;gap:8px}.pic-card svg{display:block;width:100%;height:auto}.pic-card h2,.pic-card p{padding:0 20px}.pic-card h2{margin-top:8px}
+.card h2.pad{padding-top:12px}
+.winds{display:flex;flex-direction:column;gap:16px}.winds h3{margin:0 0 8px}.chiplist{display:flex;flex-wrap:wrap;gap:7px}.chiplist:empty{display:none}
+.chiplist a{display:flex;align-items:center;height:40px;padding:0 14px;border-radius:20px;background:var(--soft);font-size:14px;font-weight:700;text-decoration:none}
+.seasons{display:grid;gap:12px}.seasons li{display:flex;align-items:center;gap:16px;padding:14px 18px 14px 14px;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(2,27,41,.05)}
+.seasons img{flex:none;width:112px;height:112px;border-radius:22px;background:linear-gradient(#CDE9F1,#EAF6F8)}.seasons h2{font-size:18px;font-weight:900;line-height:1.4;margin:0 0 4px}.seasons p{font-size:15px;line-height:1.65}
+@media (max-width:374px){.head h1.long,:lang(ko) .head h1.long,:lang(en) .head h1.long{font-size:24px}}
+@media (min-width:700px){.three{grid-template-columns:repeat(3,minmax(0,1fr))}.seasons{grid-template-columns:1fr 1fr}.tbl{font-size:16px}.cal th,.cal td{padding:10px 8px}.sea{gap:0}.page:not(.below)>.faq p{max-width:46em}}
+@media (min-width:900px){.head h1.long,:lang(ko) .head h1.long{font-size:38px}.area.tight h1 b{font-size:54px!important}.trips,.page:not(.below) .sea{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}.sea li:nth-child(2){border:0}.sea li:nth-child(2) a{padding-top:2px}.cover.low{height:330px}.cover.low .otter{right:60px;top:20px;width:330px;height:330px}.area h1 b{font-size:68px}:lang(ko) .area h1 b,:lang(en) .area h1 b{font-size:58px}.area h1{font-size:30px}}

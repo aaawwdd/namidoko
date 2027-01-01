@@ -26,8 +26,12 @@ function render() {
   // どのレベルにも合う海がない日は、地図全体を荒れた海にする。
   const storm = Boolean(rest) && !none && !dark && LEVELS.every((_, i) => !recommend(data, here, i, date, now).list.length);
   home.dataset.sky = none ? 'wait' : dark ? 'night' : storm ? 'storm' : rest ? 'rest' : 'fine';
+  const nap = $('.nap'); // 昼寝の絵は、出す日だけ読みこむ
+  if (rest && !none && nap.dataset.src) { nap.src = nap.dataset.src; delete nap.dataset.src; }
   // 地域のボタンに、合う海の数を付ける。
   where.forEach((b, m) => { const n = found[m].list.length, badge = $('b', b); badge.hidden = !n; badge.textContent = n; b.setAttribute('aria-label', `${L(MAPS[m])}${n ? T(`、合う海 ${n}か所`, `, 맞는 바다 ${n}곳`, `, ${n} good`) : ''}`); });
+  // 下の地域カードにも、いまの日にちとレベルで合う海の数を出す。
+  $$('.areas a').forEach((a) => { const n = found.flatMap((f) => f.list).filter((x) => x.beach.region === a.dataset.region).length, em = $('em', a); em.hidden = !n; em.textContent = T(`合う海 ${n}`, `맞는 바다 ${n}`, `${n} good`); a.href = to(`/area/${a.dataset.region}/?day=${day}`); });
 
   const chosen = state.pick && here.find((b) => b.slug === state.pick);
   const r = chosen ? { beach: chosen, ...judge(data, chosen, level, date, now) } : list[0] ?? rest;
@@ -88,3 +92,5 @@ labelDays($('.day'));
 render();
 load().then(update);
 setInterval(() => load().then(update), 15 * 60e3);
+// 光のゆらぎは飾りなので、ほかを読み終えてから出す。
+addEventListener('load', () => setTimeout(() => home.classList.add('lit'), 300));

@@ -1,5 +1,5 @@
 // トップ（地図）。地図は「関東・静岡」と「愛知〜宮崎」の2まい。
-import { BEACHES, MAPS } from '../../public/js/beaches.js';
+import { BEACHES, MAPS, REGIONS } from '../../public/js/beaches.js';
 import { L, T, lang, to } from '../../public/js/lang.js';
 import { FORECAST, ORIGIN, HEART, RIGHT, bar, days, gauge, icon, langs, levels, make, px, read, site } from '../parts.mjs';
 
@@ -28,9 +28,25 @@ ${mine.map((b) => { const [x, y, side] = LABELS[b.slug]; return `<button type="b
 </div>`;
 };
 
+// 地図の下。地域と読みものへの入口
+const areas = () => Object.entries(REGIONS).map(([id, r]) => { const mine = BEACHES.filter((b) => b.region === id), b = mine.find((o) => o.levels.includes(0)) ?? mine[0]; return `<li><a href="${to(`/area/${id}/`)}" data-region="${id}" style="--tone:${b.tone}"><strong>${L(r.name)}</strong><span>${T(`${mine.length}つの海`, `바다 ${mine.length}곳`, `${mine.length} beaches`)}</span><em hidden></em><img src="/img/mini-${b.pose}.webp" alt="" width="96" height="96" loading="lazy"></a></li>`; }).join('');
+const tile = (href, img, t, sub) => `<a class="tile" href="${to(href)}"><img src="/img/${img}.webp" alt="" width="560" height="420" loading="lazy"><strong>${t}</strong><span>${sub}</span></a>`;
+const below = () => `<main class="page below">
+<h1>${T('サーフィンの海を地域でさがす', '일본 서핑 바다, 지역으로 찾기', 'Find a surf beach by area')}</h1>
+<ul class="areas">${areas()}</ul>
+<h2 class="more">${T('はじめる前に読む', '시작하기 전에 읽기', 'Read before you go')}</h2>
+<div class="tiles wide">${[
+  tile('/hajimekata/', 'tile-22', T('始め方と費用', '시작하는 법과 비용', 'How to start'), T('一人でも、50代からでも', '혼자서도, 50대도', 'Cost, gear and lessons')), tile('/hajimete/', 'tile-33', T('初心者に合う海', '초보에게 맞는 바다', 'Beginner beaches'), T('遠浅、駅から歩ける、スクール', '얕은 바다, 역에서 도보, 강습', 'Shallow, walkable, with schools')),
+  tile('/jiki/', 'tile-31', T('時期と水温', '시기와 물 온도', 'Seasons and water'), T('月ごとの服装と台風の早見表', '월별 옷차림과 태풍 표', 'Wetsuits month by month')), tile('/kaze/', 'tile-32', T('風の見かた', '바람 보는 법', 'Reading the wind'), T('風速は何メートルまで？', '풍속은 몇 미터까지?', 'How strong is too strong?')),
+  tile('/shio/', 'tile-42', T('潮の見かた', '물때 보는 법', 'Reading the tide'), T('きょうの満潮・干潮つき', '오늘의 만조·간조 시각', 'With today’s tide times')), tile('/tokyo/', 'tile-51', T('東京から行ける海', '도쿄에서 가는 바다', 'Surf near Tokyo'), T('電車で近い順に7つ', '전철로 가까운 순 7곳', '7 beaches by train')),
+  tile('/osaka/', 'tile-53', T('大阪から行ける海', '오사카에서 가는 바다', 'Surf near Osaka'), T('磯ノ浦・志摩・四国', '이소노우라·시마·시코쿠', 'Isonoura, Shima, Shikoku')), tile('/guide/', 'tile-21', T('はじめてガイド', '첫 서핑 가이드', 'First-timer guide'), T('立ち方と落ち方を絵で', '서는 법과 떨어지는 법을 그림으로', 'Standing and falling, in pictures'))
+].join('')}</div>
+<p class="small foot">${T('ナミドコは、気象庁の予報をもとに、はじめての人から上級者まで、レベルに合う日だけをすすめる無料のサイトです。', '나미도코는 일본 기상청 예보를 바탕으로, 처음인 사람부터 상급자까지 레벨에 맞는 날만 추천하는 무료 사이트예요.', 'Namidoko is a free site that uses Japan Meteorological Agency forecasts to suggest only the days that fit your level, from first-timer to advanced.')}</p>
+</main>`;
+
 export default () => make('/', () => ({
-  title: T('ナミドコ｜きょう・あしたのサーフィン、どの海がいい？', '나미도코｜오늘·내일 일본 서핑, 어느 바다가 좋을까?', 'Namidoko | Where to surf in Japan today and tomorrow'),
-  description: T('気象庁の予報をもとに、レベルに合うサーフィンの海を地図で見つけるサイト。', '일본 기상청 예보를 바탕으로, 내 레벨에 맞는 일본 서핑 바다를 지도에서 찾는 사이트.', 'Find a surf beach in Japan that fits your level, on a map based on Japan Meteorological Agency forecasts.'),
+  title: T('サーフィンの波・風・潮｜きょう・あした、どの海がいい？｜ナミドコ', '일본 서핑 파도·바람·물때｜오늘·내일 어느 바다가 좋을까?｜나미도코', 'Surf in Japan today: waves, wind and tides at 20 beaches | Namidoko'),
+  description: T('湘南・千葉・茨城・静岡から関西・宮崎まで、20の海の波・風・潮を無料で。気象庁の予報をもとに、初心者から上級者まで、レベルに合う海を地図で見つける。', '쇼난·지바·이바라키·시즈오카부터 간사이·미야자키까지, 바다 20곳의 파도·바람·물때를 무료로. 일본 기상청 예보를 바탕으로 내 레벨에 맞는 바다를 지도에서 찾아요.', 'Free waves, wind and tides for 20 beaches from Shonan, Chiba and Ibaraki to Kansai and Miyazaki. Find the one that fits your level on a map, based on Japan Meteorological Agency forecasts.'),
   tone: '#0A506E', script: 'home', data: { '@context': 'https://schema.org', '@type': 'WebSite', name: site(), alternateName: ['ナミドコ', 'Namidoko', '나미도코'], url: ORIGIN + to('/'), inLanguage: lang() }, preload: FORECAST,
   body: `<div class="home" data-level="2" data-sky="wait" data-map="0">
 <section class="chart" aria-label="${T('海の地図', '바다 지도', 'Map of beaches')}">
@@ -39,7 +55,7 @@ export default () => make('/', () => ({
 <div class="core">
 ${chart(0)}
 ${chart(1)}
-<img class="nap" src="/img/otter-suya.webp" alt="${T('砂浜のタオルで昼寝するラッコ', '모래사장 수건 위에서 낮잠 자는 해달', 'Otter napping on a beach towel')}" loading="lazy">
+<img class="nap" data-src="/img/otter-suya.webp" alt="${T('砂浜のタオルで昼寝するラッコ', '모래사장 수건 위에서 낮잠 자는 해달', 'Otter napping on a beach towel')}" loading="lazy">
 <div class="stop" role="status"><strong id="stop"></strong><span id="stop-sub"></span></div>
 </div>
 <div class="rain" aria-hidden="true"></div>
@@ -50,11 +66,12 @@ ${chart(1)}
 <section class="sheet" aria-label="${T('海をえらぶ', '바다 고르기', 'Choose a beach')}">
 ${days()}
 ${levels()}
-<div class="pick" aria-live="polite"><div><div class="lead" id="lead">${T('予報を読みこみ中', '예보를 불러오는 중', 'Loading forecast')}</div><h1 class="name" id="name">${T('海をさがす', '바다 찾기', 'Find a beach')}</h1><div class="why" id="why">${T('気象庁の予報を確かめています。', '일본 기상청 예보를 확인하고 있어요.', 'Checking the JMA forecast.')}</div></div>
+<div class="pick" aria-live="polite"><div><div class="lead" id="lead">${T('予報を読みこみ中', '예보를 불러오는 중', 'Loading forecast')}</div><p class="name" id="name">${T('海をさがす', '바다 찾기', 'Find a beach')}</p><div class="why" id="why">${T('気象庁の予報を確かめています。', '일본 기상청 예보를 확인하고 있어요.', 'Checking the JMA forecast.')}</div></div>
 <button type="button" class="next" id="next" aria-label="${T('次の候補を見る', '다음 후보 보기', 'Next beach')}" style="visibility:hidden">${icon(RIGHT)}<span id="count"></span></button></div>
 ${gauge()}
 <div class="acts"><button type="button" class="go" id="sub" hidden></button><a class="go" id="go" href="${to('/umi/')}">${T('一覧を見る', '목록 보기', 'See all beaches')}</a><button type="button" class="heart" id="like" aria-pressed="false" aria-label="${T('お気に入り', '즐겨찾기', 'Favourite')}" hidden>${HEART}</button></div>
 <div class="small foot"><span id="source">${T('気象庁の予報', '일본 기상청 예보', 'JMA forecast')}</span><a href="${to('/about/')}">${T('見かた', '보는 법', 'How to read')}</a><span>${T('試験公開中', '시험판', 'Trial')}</span></div>
 </section>
-</div>`
+</div>
+${below()}`
 }));

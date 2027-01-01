@@ -48,7 +48,7 @@ ${G.map(([id, , lead, steps], i) => `<section class="topic" id="${id}" role="tab
 </section>`).join('\n')}
 <button type="button" class="go" id="next">−</button>
 <p class="small foot">${T('はじめての海は、スクールで習うのがいちばん安全です。海の事故は118（海上保安庁）へ。', '처음이라면 서핑 강습에서 배우는 게 가장 안전해요. 바다 사고는 118(일본 해상보안청)로.', 'A surf school is the safest way to start. Emergencies at sea: call 118 (Japan Coast Guard).')}</p>
-<a class="banner" href="${to('/hajimete/')}"><img src="/img/guide-33.webp" alt="" width="112" height="86" loading="lazy"><span><strong>${T('はじめてに合う海', '첫 서핑에 맞는 바다', 'First-timer beaches')}</strong>${T('遠浅やスクールのある海をえらぶ', '얕은 바다, 강습 있는 바다 고르기', 'Shallow beaches and surf schools')}</span>${icon(RIGHT, 24)}</a>
+<a class="banner" href="${to('/hajimete/')}"><img src="/img/tile-33.webp" alt="" width="112" height="86" loading="lazy"><span><strong>${T('はじめてに合う海', '첫 서핑에 맞는 바다', 'First-timer beaches')}</strong>${T('遠浅やスクールのある海をえらぶ', '얕은 바다, 강습 있는 바다 고르기', 'Shallow beaches and surf schools')}</span>${icon(RIGHT, 24)}</a>
 <h2 class="more">${T('あそんで覚える', '놀면서 배우기', 'Learn by playing')}</h2>
 <div class="tiles">${tiles()}</div>
 </main>`
@@ -56,13 +56,13 @@ ${G.map(([id, , lead, steps], i) => `<section class="topic" id="${id}" role="tab
 });
 
 // ---- 準備
-const WEAR = { // 名前、文、色
+export const WEAR = { // 名前、文、色
   semi: [['セミドライ', '세미드라이', 'Semi-dry suit'], ['水も風も冷たい季節。ブーツとグローブも用意する。', '물도 바람도 차가운 계절. 부츠와 장갑도 준비해요.', 'Cold water and wind. Bring boots and gloves too.'], '#123B50'],
   full: [['フルスーツ', '풀슈트', 'Full suit'], ['長そで・長ズボン。使える時期がいちばん長い。', '긴소매·긴바지. 가장 오래 입을 수 있어요.', 'Long sleeves and legs. Useful for most of the year.'], '#1C8FAE'],
   sea: [['シーガル', '시걸 (반소매·긴바지)', 'Short-arm full suit'], ['半そで・長ズボン。水がまだ冷たい時期や、秋に。', '반소매·긴바지. 물이 아직 찰 때나 가을에.', 'Short sleeves, long legs. For cooler water and autumn.'], '#7CC7B4'],
   spring: [['スプリング', '스프링 (반소매·반바지)', 'Spring suit'], ['半そで・半ズボン。日焼けとけがも防ぐ。', '반소매·반바지. 햇볕과 상처도 막아 줘요.', 'Short sleeves and legs. Also protects from sun and scrapes.'], '#F2B441']
 };
-const MONTHS = ['semi', 'semi', 'semi', 'full', 'full', 'sea', 'spring', 'spring', 'sea', 'sea', 'full', 'semi'];
+export const MONTHS = ['semi', 'semi', 'semi', 'full', 'full', 'sea', 'spring', 'spring', 'sea', 'sea', 'full', 'semi'];
 const pack = () => [['board', T('ボードとリーシュ（流れ止め）', '보드와 리시(보드 끈)', 'Board and leash')], ['wet', T('ウエットスーツか水着', '웨트슈트나 수영복', 'Wetsuit or swimwear')], ['towel', T('タオルと着替え', '수건과 갈아입을 옷', 'Towel and dry clothes')], ['drink', T('飲み物', '마실 것', 'Drinks')], ['sun', T('日焼け止め', '선크림', 'Sunscreen')], ['sandal', T('ビーチサンダル', '슬리퍼', 'Flip-flops')], ['wax', T('ワックス（すべり止め）', '왁스(미끄럼 방지)', 'Wax (for grip)')], ['tell', T('行き先を家族や友だちに伝えた', '가족이나 친구에게 행선지를 알렸다', 'Told family or friends where I am going')], ['alert', T('警報・注意報を確かめた', '경보·주의보를 확인했다', 'Checked warnings and advisories')]];
 const dict = () => [
   [T('オフショア', '오프쇼어', 'Offshore'), T('陸から海へ吹く風。波の面が整いやすい。', '육지에서 바다로 부는 바람. 파도 면이 깔끔해지기 쉬워요.', 'Wind blowing from land to sea. Tends to clean up the wave face.')],
@@ -92,6 +92,6 @@ ${Object.entries(WEAR).map(([id, [name, text]]) => `<div class="wear" data-wear=
 <div class="count"><span id="left" aria-live="polite"></span><button type="button" id="clear">${T('チェックを消す', '체크 지우기', 'Clear all')}</button></div></section>
 </div>
 <section class="card"><h2>${T('海のことば', '바다 용어', 'Surf words')}</h2><dl class="dict">${dict().map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
-<a class="banner" href="${to('/guide/')}"><img src="/img/guide-22.webp" alt="" width="112" height="86" loading="lazy"><span><strong>${T('はじめてガイド', '첫 서핑 가이드', 'First-timer guide')}</strong>${T('乗り方と落ち方を絵で見る', '타는 법과 떨어지는 법을 그림으로', 'How to ride and how to fall, in pictures')}</span>${icon(RIGHT, 24)}</a>
+<a class="banner" href="${to('/guide/')}"><img src="/img/tile-22.webp" alt="" width="112" height="86" loading="lazy"><span><strong>${T('はじめてガイド', '첫 서핑 가이드', 'First-timer guide')}</strong>${T('乗り方と落ち方を絵で見る', '타는 법과 떨어지는 법을 그림으로', 'How to ride and how to fall, in pictures')}</span>${icon(RIGHT, 24)}</a>
 </main>`
 }));

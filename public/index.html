@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ナミドコ｜きょう・あしたのサーフィン、どの海がいい？</title>
-<meta name="description" content="気象庁の予報をもとに、レベルに合うサーフィンの海を地図で見つけるサイト。">
+<title>サーフィンの波・風・潮｜きょう・あした、どの海がいい？｜ナミドコ</title>
+<meta name="description" content="湘南・千葉・茨城・静岡から関西・宮崎まで、20の海の波・風・潮を無料で。気象庁の予報をもとに、初心者から上級者まで、レベルに合う海を地図で見つける。">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="google-site-verification" content="h9dxIL6CYkyCijYq3JRAWAyu7rNrtxnz6HGQavrhYhY">
 <meta name="theme-color" content="#0A506E">
@@ -16,8 +16,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ナミドコ">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="ナミドコ｜きょう・あしたのサーフィン、どの海がいい？">
-<meta property="og:description" content="気象庁の予報をもとに、レベルに合うサーフィンの海を地図で見つけるサイト。">
+<meta property="og:title" content="サーフィンの波・風・潮｜きょう・あした、どの海がいい？｜ナミドコ">
+<meta property="og:description" content="湘南・千葉・茨城・静岡から関西・宮崎まで、20の海の波・風・潮を無料で。気象庁の予報をもとに、初心者から上級者まで、レベルに合う海を地図で見つける。">
 <meta property="og:url" content="https://namidoko.tkssbj95.workers.dev/">
 <meta property="og:image" content="https://namidoko.tkssbj95.workers.dev/img/share-home-ja.jpg?v=faec6ff7">
 <meta property="og:image:width" content="1200">
@@ -26,11 +26,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ナミドコ","alternateName":["ナミドコ","Namidoko","나미도코"],"url":"https://namidoko.tkssbj95.workers.dev/","inLanguage":"ja"}</script>
 <script>(function(){var k='lang',s=null;try{s=localStorage.getItem(k)}catch(e){}if(location.pathname==='/'&&(s==='ko'||s==='en')&&document.referrer.indexOf(location.origin)!==0)location.replace('/'+s+'/'+location.search);document.addEventListener('click',function(e){var a=e.target.closest('[data-lang]');if(a)try{localStorage.setItem(k,a.dataset.lang)}catch(x){}document.querySelectorAll('.lang[open]').forEach(function(d){if(!d.contains(e.target))d.open=false})})})()</script>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/img/icon-192.png?v=313f1a89">
-<link rel="apple-touch-icon" href="/img/icon-192.png?v=313f1a89">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&amp;display=swap">
+<link rel="icon" href="/img/icon-192.png?v=720a88a4">
+<link rel="apple-touch-icon" href="/img/icon-192.png?v=720a88a4">
+<link rel="preload" href="/font/ja-700.woff2?v=d6323a90" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 <link rel="preload" href="/api/forecast" as="fetch" crossorigin>
 <link rel="modulepreload" href="/js/lang.js"><link rel="modulepreload" href="/js/beaches.js"><link rel="modulepreload" href="/js/jma-words.js"><link rel="modulepreload" href="/js/rules.js"><link rel="modulepreload" href="/js/data.js">
@@ -75,7 +73,7 @@
 <button type="button" class="pin" data-beach="aoshima" aria-pressed="false" style="left:22%;top:97%">青島<i aria-hidden="true"></i></button>
 <button type="button" class="pin" data-beach="kisakihama" aria-pressed="false" style="left:22%;top:86%">木崎浜<i aria-hidden="true"></i></button>
 </div>
-<img class="nap" src="/img/otter-suya.webp?v=863eb238" alt="砂浜のタオルで昼寝するラッコ" loading="lazy">
+<img class="nap" data-src="/img/otter-suya.webp?v=863eb238" alt="砂浜のタオルで昼寝するラッコ" loading="lazy">
 <div class="stop" role="status"><strong id="stop"></strong><span id="stop-sub"></span></div>
 </div>
 <div class="rain" aria-hidden="true"></div>
@@ -86,12 +84,21 @@
 <section class="sheet" aria-label="海をえらぶ">
 <div class="seg day" style="--n:3" role="group" aria-label="日にち"><i aria-hidden="true"></i><button type="button" aria-pressed="false">きょう<small></small></button><button type="button" aria-pressed="false">あした<small></small></button><button type="button" aria-pressed="false">あさって<small></small></button></div>
 <div class="seg lv" style="--n:4" role="group" aria-label="レベル"><i aria-hidden="true"></i><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14c4-2.6 7-2.6 10 0s6 2.6 10 0 7-2.6 10 0"></path></svg>はじめて<small>〜0.5m</small></button><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c4-6.5 8.5-6.5 12-1s6 3.5 9 0 6-4 9 1"></path></svg>初級<small>〜1m</small></button><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17C8 17 9.5 5 19 5c5.5 0 9 3 9 6.5-3-3.5-8-2.5-8 1.2 0 3.3 5 4.3 14 4.3"></path></svg>中級<small>1〜2m</small></button><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 18C8 18 7.5 2 20 2c7.5 0 12 5 11 10-3.5-5.5-11-4.5-11 1.5 0 3.5 6 4.5 14.5 4.5"></path></svg>上級<small>1.5m〜</small></button></div>
-<div class="pick" aria-live="polite"><div><div class="lead" id="lead">予報を読みこみ中</div><h1 class="name" id="name">海をさがす</h1><div class="why" id="why">気象庁の予報を確かめています。</div></div>
+<div class="pick" aria-live="polite"><div><div class="lead" id="lead">予報を読みこみ中</div><p class="name" id="name">海をさがす</p><div class="why" id="why">気象庁の予報を確かめています。</div></div>
 <button type="button" class="next" id="next" aria-label="次の候補を見る" style="visibility:hidden"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6l-6 6"></path></svg><span id="count"></span></button></div>
 <dl class="gauge num"><div><dt>風</dt><dd id="wind">−</dd></div><div><dt>波</dt><dd><span id="wave">−</span><small>m</small></dd></div><div><dt>満潮</dt><dd id="tide">−</dd></div></dl>
 <div class="acts"><button type="button" class="go" id="sub" hidden></button><a class="go" id="go" href="/umi/">一覧を見る</a><button type="button" class="heart" id="like" aria-pressed="false" aria-label="お気に入り" hidden><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M12 20.5C5.5 16 3 12.8 3 9.2A4.7 4.7 0 0 1 7.7 4.5C9.5 4.5 11.1 5.4 12 7C12.9 5.4 14.5 4.5 16.3 4.5A4.7 4.7 0 0 1 21 9.2C21 12.8 18.5 16 12 20.5Z"></path></svg></button></div>
 <div class="small foot"><span id="source">気象庁の予報</span><a href="/about/">見かた</a><span>試験公開中</span></div>
 </section>
 </div>
+<main class="page below">
+<h1>サーフィンの海を地域でさがす</h1>
+<ul class="areas"><li><a href="/area/ibaraki/" data-region="ibaraki" style="--tone:#0F7083"><strong>茨城</strong><span>4つの海</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/area/chiba/" data-region="chiba" style="--tone:#0F7083"><strong>千葉</strong><span>4つの海</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/area/shonan/" data-region="shonan" style="--tone:#0C627C"><strong>湘南</strong><span>2つの海</span><em hidden></em><img src="/img/mini-sui.webp?v=eacb7c7b" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/area/shizuoka/" data-region="shizuoka" style="--tone:#0F7083"><strong>静岡</strong><span>3つの海</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/area/tokai/" data-region="tokai" style="--tone:#0C627C"><strong>愛知・三重</strong><span>2つの海</span><em hidden></em><img src="/img/mini-sui.webp?v=eacb7c7b" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/area/west/" data-region="west" style="--tone:#0F7083"><strong>和歌山・四国</strong><span>3つの海</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/area/miyazaki/" data-region="miyazaki" style="--tone:#0F7083"><strong>宮崎</strong><span>2つの海</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li></ul>
+<h2 class="more">はじめる前に読む</h2>
+<div class="tiles wide"><a class="tile" href="/hajimekata/"><img src="/img/tile-22.webp?v=b2b82738" alt="" width="560" height="420" loading="lazy"><strong>始め方と費用</strong><span>一人でも、50代からでも</span></a><a class="tile" href="/hajimete/"><img src="/img/tile-33.webp?v=0455d846" alt="" width="560" height="420" loading="lazy"><strong>初心者に合う海</strong><span>遠浅、駅から歩ける、スクール</span></a><a class="tile" href="/jiki/"><img src="/img/tile-31.webp?v=ae6c5d5f" alt="" width="560" height="420" loading="lazy"><strong>時期と水温</strong><span>月ごとの服装と台風の早見表</span></a><a class="tile" href="/kaze/"><img src="/img/tile-32.webp?v=448e1564" alt="" width="560" height="420" loading="lazy"><strong>風の見かた</strong><span>風速は何メートルまで？</span></a><a class="tile" href="/shio/"><img src="/img/tile-42.webp?v=f2f0d306" alt="" width="560" height="420" loading="lazy"><strong>潮の見かた</strong><span>きょうの満潮・干潮つき</span></a><a class="tile" href="/tokyo/"><img src="/img/tile-51.webp?v=a2b7af58" alt="" width="560" height="420" loading="lazy"><strong>東京から行ける海</strong><span>電車で近い順に7つ</span></a><a class="tile" href="/osaka/"><img src="/img/tile-53.webp?v=0df8007e" alt="" width="560" height="420" loading="lazy"><strong>大阪から行ける海</strong><span>磯ノ浦・志摩・四国</span></a><a class="tile" href="/guide/"><img src="/img/tile-21.webp?v=1ed0d95d" alt="" width="560" height="420" loading="lazy"><strong>はじめてガイド</strong><span>立ち方と落ち方を絵で</span></a></div>
+<p class="small foot">ナミドコは、気象庁の予報をもとに、はじめての人から上級者まで、レベルに合う日だけをすすめる無料のサイトです。</p>
+</main>
+<footer class="site"><div><nav aria-label="地域からさがす"><h2>地域からさがす</h2><ul><li><a href="/area/ibaraki/">茨城</a></li><li><a href="/area/chiba/">千葉</a></li><li><a href="/area/shonan/">湘南</a></li><li><a href="/area/shizuoka/">静岡</a></li><li><a href="/area/tokai/">愛知・三重</a></li><li><a href="/area/west/">和歌山・四国</a></li><li><a href="/area/miyazaki/">宮崎</a></li></ul></nav><nav aria-label="読みもの"><h2>読みもの</h2><ul><li><a href="/hajimekata/">始め方と費用</a></li><li><a href="/hajimete/">初心者に合う海</a></li><li><a href="/jiki/">時期と水温</a></li><li><a href="/kaze/">風の見かた</a></li><li><a href="/shio/">潮の見かた</a></li><li><a href="/tokyo/">東京から行ける海</a></li><li><a href="/osaka/">大阪から行ける海</a></li></ul></nav><nav aria-label="使う・あそぶ"><h2>使う・あそぶ</h2><ul><li><a href="/umi/">海の一覧</a></li><li><a href="/guide/">はじめてガイド</a></li><li><a href="/junbi/">服装と持ち物</a></li><li><a href="/shindan/">レベル診断</a></li><li><a href="/nami/">波の高さくらべ</a></li><li><a href="/quiz/">海のルールクイズ</a></li><li><a href="/stamp/">スタンプ帳</a></li></ul></nav></div>
+<p><a href="/">ナミドコ</a><a href="/about/">出典・見かた・保存する情報</a></p></footer>
 </body>
 </html>

@@ -1,12 +1,13 @@
 // どのページでも使う部品。文は T('日本語', '한국어', 'English') で書く。
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { LEVELS } from '../public/js/beaches.js';
+import { LEVELS, REGIONS } from '../public/js/beaches.js';
 import { L, LANGS, T, lang, to } from '../public/js/lang.js';
 
 export const ORIGIN = 'https://namidoko.tkssbj95.workers.dev'; // ドメインを取ったら、ここを直す。
 export const OPEN = true; // 検索に出す。やめるときは false にする
 const GOOGLE = 'h9dxIL6CYkyCijYq3JRAWAyu7rNrtxnz6HGQavrhYhY'; // Google Search Console の確認用の文字（google-site-verification の content）
+export const KEY = '47facf0e0b8550db0bac48bc58f9618b'; // IndexNow（Bing・Naver などに、変わったページを知らせる）の番号。だれが見てもよい
 const STATS = '54c776e222ff4ebf8d379d3bcab33662'; // 訪問の数をかぞえる Cloudflare Web Analytics の番号（クッキーなし）
 export const site = () => T('ナミドコ', '나미도코', 'Namidoko'); // サイト名を変えるときは、ここと scripts/logo.svg を直す。
 
@@ -44,17 +45,39 @@ export const bar = (here = '') => `<header class="bar"><a class="home-link" href
 const LANG_NAMES = ['日本語', '한국어', 'English'];
 let path = '/'; // いま作っているページ（ことばをのぞいた場所）
 export const langs = () => `<details class="lang"><summary aria-label="Language: ${T(...LANG_NAMES)}">${GLOBE}<span>${T(...LANG_NAMES)}</span></summary><div>${LANGS.map((l, i) => `<a href="${i ? `/${l}` : ''}${path}" lang="${l}" hreflang="${l}" data-lang="${l}"${l === lang() ? ' aria-current="true"' : ''}>${LANG_NAMES[i]}</a>`).join('')}</div></details>`;
-export const head = (t) => `<div class="head"><h1>${t}</h1>${langs()}</div>`;
+// 名前の幅（円にそって並べる文字の大きさを決める）
+const wide = (s) => [...s].reduce((n, c) => n + (c < '\u0250' ? 0.62 : 1), 0);
+export const head = (t) => `<div class="head"><h1${wide(t) > 7.5 ? ' class="long"' : ''}>${t}</h1>${langs()}</div>`;
 // えらんだことばを覚える。トップを開いたときだけ、覚えたことばのページへ送る。
 const REMEMBER = `(function(){var k='lang',s=null;try{s=localStorage.getItem(k)}catch(e){}if(location.pathname==='/'&&(s==='ko'||s==='en')&&document.referrer.indexOf(location.origin)!==0)location.replace('/'+s+'/'+location.search);document.addEventListener('click',function(e){var a=e.target.closest('[data-lang]');if(a)try{localStorage.setItem(k,a.dataset.lang)}catch(x){}document.querySelectorAll('.lang[open]').forEach(function(d){if(!d.contains(e.target))d.open=false})})})()`;
 
-// 名前の幅（円にそって並べる文字の大きさを決める）
-const wide = (s) => [...s].reduce((n, c) => n + (c < '\u0250' ? 0.62 : 1), 0);
 // 行った海のスタンプ
 export const stampArt = (b) => {
   const name = T(L(b.name), L(b.short), L(b.short).toUpperCase()), size = Math.min(23, Math.round(150 / wide(name)));
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="arc-${b.slug}" d="M33 100A67 67 0 0 1 167 100"></path></defs><circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="6"></circle><circle cx="100" cy="100" r="56" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"></circle><text font-size="${size}" font-weight="900" fill="currentColor" letter-spacing="${wide(name) > 5 ? 1 : 3}"><textPath href="#arc-${b.slug}" startOffset="50%" text-anchor="middle">${name}</textPath></text><image href="/img/mini-${b.pose}.webp" x="52" y="50" width="96" height="96"></image><text class="when" x="100" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor"></text></svg>`;
 };
+
+// ---- どのページにも付ける、下の案内
+export const READ = () => [
+  ['/hajimekata/', T('始め方と費用', '시작하는 법과 비용', 'How to start')], ['/hajimete/', T('初心者に合う海', '초보에게 맞는 바다', 'Beginner beaches')], ['/jiki/', T('時期と水温', '시기와 물 온도', 'Seasons and water')],
+  ['/kaze/', T('風の見かた', '바람 보는 법', 'Reading the wind')], ['/shio/', T('潮の見かた', '물때 보는 법', 'Reading the tide')], ['/tokyo/', T('東京から行ける海', '도쿄에서 가는 바다', 'Surf near Tokyo')], ['/osaka/', T('大阪から行ける海', '오사카에서 가는 바다', 'Surf near Osaka')]
+];
+const foot = () => {
+  const group = (h, items) => `<nav aria-label="${h}"><h2>${h}</h2><ul>${items.map(([href, t]) => `<li><a href="${to(href)}"${href === path ? ' aria-current="page"' : ''}>${t}</a></li>`).join('')}</ul></nav>`;
+  return `<footer class="site"><div>${group(T('地域からさがす', '지역으로 찾기', 'By area'), Object.entries(REGIONS).map(([id, r]) => [`/area/${id}/`, L(r.name)]))}${group(T('読みもの', '읽을거리', 'Learn'), READ())}${group(T('使う・あそぶ', '도구·놀이', 'Tools and fun'), [['/umi/', T('海の一覧', '바다 목록', 'All beaches')], ['/guide/', T('はじめてガイド', '첫 서핑 가이드', 'First-timer guide')], ['/junbi/', T('服装と持ち物', '옷차림과 준비물', 'What to wear')], ['/shindan/', T('レベル診断', '레벨 진단', 'Find my level')], ['/nami/', T('波の高さくらべ', '파도 높이 비교', 'Wave sizes')], ['/quiz/', T('海のルールクイズ', '바다 규칙 퀴즈', 'Rules quiz')], ['/stamp/', T('スタンプ帳', '스탬프북', 'Stamp book')]])}</div>
+<p><a href="${to('/')}">${site()}</a><a href="${to('/about/')}">${T('出典・見かた・保存する情報', '출처·보는 법·저장하는 정보', 'Sources, ratings and privacy')}</a></p></footer>`;
+};
+
+// ---- 予報が入る一覧（public/js/live.js が書きこむ）
+export const mini = () => `<ul class="mini">${LEVELS.map((l, i) => `<li>${wave(i)}<span>${L(l)}</span></li>`).join('')}</ul>`;
+export const jmaNote = () => `<p class="small">${T('気象庁の予報', '일본 기상청 예보', 'JMA forecast')}<span class="issued"></span>${T('。沿岸全体の予報なので、その海の波とはちがうことがあります。', '. 연안 전체의 예보라서, 그 바다의 실제 파도와 다를 수 있어요.', '. It covers a whole stretch of coast, so waves at one beach can differ.')}</p>`;
+export const row = (b, extra = '') => `<li data-beach="${b.slug}"><a href="${to(`/umi/${b.slug}/`)}"><div class="top"><strong>${L(b.name)}</strong><span class="side" hidden></span></div>${extra}<p class="now">−</p>${mini()}</a></li>`;
+// 質問と答え
+export const faq = (items, title = T('よくある質問', '자주 묻는 질문', 'Common questions')) => `<section class="card faq"><h2>${title}</h2>${items.filter(Boolean).map(([q, a], i) => `<details${i ? '' : ' open'}><summary><h3>${q}</h3></summary><p>${a}</p></details>`).join('')}</section>`;
+export const go = (href, t) => `<a href="${to(href)}">${t}</a>`;
+export const banner = (href, img, strong, t) => `<a class="banner" href="${to(href)}"><img src="/img/${img}.webp" alt="" width="112" height="86" loading="lazy"><span><strong>${strong}</strong>${t}</span>${icon(RIGHT, 24)}</a>`;
+export const crumbs = (...trail) => ({ '@type': 'BreadcrumbList', itemListElement: [[site(), '/'], ...trail].map(([n, p], k) => ({ '@type': 'ListItem', position: k + 1, name: n, item: ORIGIN + to(p) })) });
+export const article = (headline, p) => ({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Article', headline, inLanguage: lang(), datePublished: '2027-01-02', mainEntityOfPage: ORIGIN + to(p), image: `${ORIGIN}/img/share-${p.replaceAll('/', '')}-${lang()}.jpg`, author: { '@type': 'Organization', name: site(), url: ORIGIN + to('/') } }, crumbs([headline, p])] });
 
 const json = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 export const pages = []; // 検索向けの一覧（sitemap.xml）に入れる場所
@@ -84,9 +107,7 @@ ${data ? `${json(data)}\n` : ''}<script>${REMEMBER}</script>
 <link rel="manifest" href="${to('/manifest.webmanifest')}">
 <link rel="icon" href="/img/icon-192.png">
 <link rel="apple-touch-icon" href="/img/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&amp;display=swap">
+${[700].map((w) => `<link rel="preload" href="/font/${T('ja', 'ko', 'latin')}-${w}.woff2" as="font" type="font/woff2" crossorigin>`).join('')}
 <link rel="stylesheet" href="/css/site.css">
 ${preload}${script ? `${['lang', 'beaches', 'jma-words', 'rules', 'data'].map((f) => `<link rel="modulepreload" href="/js/${f}.js">`).join('')}
 <script type="module" src="/js/${script}.js"></script>
@@ -94,6 +115,7 @@ ${preload}${script ? `${['lang', 'beaches', 'jma-words', 'rules', 'data'].map((f
 ` : ''}</head>
 <body${attrs}>
 ${body}
+${foot()}
 </body>
 </html>
 `;

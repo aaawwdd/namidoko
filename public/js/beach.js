@@ -1,11 +1,10 @@
 import { BEACHES, LEVELS } from './beaches.js';
 import { dirName, dirWord, say, warnName } from './jma-words.js';
 import { L, T, lang, to } from './lang.js';
-import { judge } from './rules.js';
+import { degrees, judge, windSide } from './rules.js';
 import { $, $$, clock, dayLabel, dayOf, dotDate, heart, highTide, issuedLabel, labelDays, load, minutesNow, segment, stamps, startDay, sunTimes, text, waveLabel } from './data.js';
 
 const beach = BEACHES.find((b) => b.slug === document.body.dataset.beach);
-const DEG = Object.fromEntries('北 北北東 北東 東北東 東 東南東 南東 南南東 南 南南西 南西 西南西 西 西北西 北西 北北西'.split(' ').map((d, i) => [d, i * 22.5]));
 const node = (tag, attrs, value) => {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -26,9 +25,9 @@ function drawWind(day) {
   const dir = day?.w.dir, arrow = $('#arrow');
   arrow.style.display = dir ? '' : 'none';
   if (!dir) return text('wind-text', T('風の予報を読みこめていません。', '바람 예보를 불러오지 못했어요.', 'Wind forecast could not be loaded.'));
-  const from = DEG[dir], off = Math.cos((from + 180 - beach.facing) * Math.PI / 180);
+  const from = degrees(dir), side = windSide(dir, beach.facing);
   arrow.setAttribute('transform', `translate(160 90) rotate(${from + 90})`);
-  const word = off > 0.5 ? T('陸から海へ吹く向き。サーファーは「オフショア」と呼ぶ。', '육지에서 바다로 불어요. 서퍼들은 ‘오프쇼어’라고 불러요.', 'blows from land to sea. Surfers call this “offshore”.') : off < -0.5 ? T('海から陸へ吹く向き。サーファーは「オンショア」と呼ぶ。', '바다에서 육지로 불어요. 서퍼들은 ‘온쇼어’라고 불러요.', 'blows from sea to land. Surfers call this “onshore”.') : T('岸に沿って吹く向き。', '해안을 따라 불어요.', 'blows along the shore.');
+  const word = side === 'off' ? T('陸から海へ吹く向き。サーファーは「オフショア」と呼ぶ。', '육지에서 바다로 불어요. 서퍼들은 ‘오프쇼어’라고 불러요.', 'blows from land to sea. Surfers call this “offshore”.') : side === 'on' ? T('海から陸へ吹く向き。サーファーは「オンショア」と呼ぶ。', '바다에서 육지로 불어요. 서퍼들은 ‘온쇼어’라고 불러요.', 'blows from sea to land. Surfers call this “onshore”.') : T('岸に沿って吹く向き。', '해안을 따라 불어요.', 'blows along the shore.');
   const first = / 後 .*の風/.test(day.wind);
   text('wind-text', T(`${first ? 'はじめの' : ''}${dir}の風は、${word}`, `${first ? '처음 부는 ' : ''}${dirName(dir)}풍은 ${word}`, `The ${first ? 'first ' : ''}${dirWord(dir)} wind ${word}`));
 }

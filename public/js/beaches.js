@@ -52,8 +52,8 @@ export const BEACHES = [
     slug: 'oarai', region: 'ibaraki', area: 'ibaraki_n', tide: 'D3', at: [36.300, 140.568], facing: 90, side: '東', levels: [0, 1, 2], pose: 'nori', bottom: 'sand',
     name: ['大洗サンビーチ', '오아라이 선비치', 'Oarai Sun Beach'], short: ['大洗', '오아라이', 'Oarai'], city: ['茨城県 大洗町', '이바라키현 오아라이마치', 'Oarai, Ibaraki'],
     lead: ['東向きの広い砂浜。西風は陸から吹く。', '동쪽을 보는 넓은 모래 해변. 서풍은 육지에서 불어요.', 'A wide east-facing beach. West wind blows offshore here.'],
-    has: ['school'],
-    access: ['鹿島臨海鉄道 大洗駅', '가시마 임해철도 오아라이역', 'Oarai Station (Kashima Rinkai Railway)']
+    has: ['walk', 'park', 'shower', 'school'], gear: ['駐車場（時期により有料）、シャワー（夏）', '주차장(시기에 따라 유료), 샤워(여름)', 'Parking (paid in season), showers (summer)'],
+    access: ['鹿島臨海鉄道 大洗駅から徒歩約15分', '가시마 임해철도 오아라이역에서 도보 약 15분', 'About 15 min on foot from Oarai Station (Kashima Rinkai Railway)']
   },
   {
     slug: 'hirai', region: 'ibaraki', area: 'ibaraki_s', tide: 'D2', at: [35.955, 140.700], facing: 75, side: '東', levels: [0, 1, 2], pose: 'sui', bottom: 'flat',

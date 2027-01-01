@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Namidoko | Where to surf in Japan today and tomorrow</title>
-<meta name="description" content="Find a surf beach in Japan that fits your level, on a map based on Japan Meteorological Agency forecasts.">
+<title>Surf in Japan today: waves, wind and tides at 20 beaches | Namidoko</title>
+<meta name="description" content="Free waves, wind and tides for 20 beaches from Shonan, Chiba and Ibaraki to Kansai and Miyazaki. Find the one that fits your level on a map, based on Japan Meteorological Agency forecasts.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="google-site-verification" content="h9dxIL6CYkyCijYq3JRAWAyu7rNrtxnz6HGQavrhYhY">
 <meta name="theme-color" content="#0A506E">
@@ -16,8 +16,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Namidoko">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Namidoko | Where to surf in Japan today and tomorrow">
-<meta property="og:description" content="Find a surf beach in Japan that fits your level, on a map based on Japan Meteorological Agency forecasts.">
+<meta property="og:title" content="Surf in Japan today: waves, wind and tides at 20 beaches | Namidoko">
+<meta property="og:description" content="Free waves, wind and tides for 20 beaches from Shonan, Chiba and Ibaraki to Kansai and Miyazaki. Find the one that fits your level on a map, based on Japan Meteorological Agency forecasts.">
 <meta property="og:url" content="https://namidoko.tkssbj95.workers.dev/en/">
 <meta property="og:image" content="https://namidoko.tkssbj95.workers.dev/img/share-home-en.jpg?v=0205ad99">
 <meta property="og:image:width" content="1200">
@@ -26,11 +26,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Namidoko","alternateName":["ナミドコ","Namidoko","나미도코"],"url":"https://namidoko.tkssbj95.workers.dev/en/","inLanguage":"en"}</script>
 <script>(function(){var k='lang',s=null;try{s=localStorage.getItem(k)}catch(e){}if(location.pathname==='/'&&(s==='ko'||s==='en')&&document.referrer.indexOf(location.origin)!==0)location.replace('/'+s+'/'+location.search);document.addEventListener('click',function(e){var a=e.target.closest('[data-lang]');if(a)try{localStorage.setItem(k,a.dataset.lang)}catch(x){}document.querySelectorAll('.lang[open]').forEach(function(d){if(!d.contains(e.target))d.open=false})})})()</script>
 <link rel="manifest" href="/en/manifest.webmanifest">
-<link rel="icon" href="/img/icon-192.png?v=313f1a89">
-<link rel="apple-touch-icon" href="/img/icon-192.png?v=313f1a89">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&amp;display=swap">
+<link rel="icon" href="/img/icon-192.png?v=720a88a4">
+<link rel="apple-touch-icon" href="/img/icon-192.png?v=720a88a4">
+<link rel="preload" href="/font/latin-700.woff2?v=f5bd1d14" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 <link rel="preload" href="/api/forecast" as="fetch" crossorigin>
 <link rel="modulepreload" href="/js/lang.js"><link rel="modulepreload" href="/js/beaches.js"><link rel="modulepreload" href="/js/jma-words.js"><link rel="modulepreload" href="/js/rules.js"><link rel="modulepreload" href="/js/data.js">
@@ -75,7 +73,7 @@
 <button type="button" class="pin" data-beach="aoshima" aria-pressed="false" style="left:22%;top:97%">Aoshima<i aria-hidden="true"></i></button>
 <button type="button" class="pin" data-beach="kisakihama" aria-pressed="false" style="left:22%;top:86%">Kisakihama<i aria-hidden="true"></i></button>
 </div>
-<img class="nap" src="/img/otter-suya.webp?v=863eb238" alt="Otter napping on a beach towel" loading="lazy">
+<img class="nap" data-src="/img/otter-suya.webp?v=863eb238" alt="Otter napping on a beach towel" loading="lazy">
 <div class="stop" role="status"><strong id="stop"></strong><span id="stop-sub"></span></div>
 </div>
 <div class="rain" aria-hidden="true"></div>
@@ -86,12 +84,21 @@
 <section class="sheet" aria-label="Choose a beach">
 <div class="seg day" style="--n:3" role="group" aria-label="Day"><i aria-hidden="true"></i><button type="button" aria-pressed="false">Today<small></small></button><button type="button" aria-pressed="false">Tomorrow<small></small></button><button type="button" aria-pressed="false">In 2 days<small></small></button></div>
 <div class="seg lv" style="--n:4" role="group" aria-label="Level"><i aria-hidden="true"></i><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14c4-2.6 7-2.6 10 0s6 2.6 10 0 7-2.6 10 0"></path></svg>First-timer<small>≤0.5m</small></button><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c4-6.5 8.5-6.5 12-1s6 3.5 9 0 6-4 9 1"></path></svg>Beginner<small>≤1m</small></button><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17C8 17 9.5 5 19 5c5.5 0 9 3 9 6.5-3-3.5-8-2.5-8 1.2 0 3.3 5 4.3 14 4.3"></path></svg>Intermediate<small>1–2m</small></button><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 18C8 18 7.5 2 20 2c7.5 0 12 5 11 10-3.5-5.5-11-4.5-11 1.5 0 3.5 6 4.5 14.5 4.5"></path></svg>Advanced<small>1.5m+</small></button></div>
-<div class="pick" aria-live="polite"><div><div class="lead" id="lead">Loading forecast</div><h1 class="name" id="name">Find a beach</h1><div class="why" id="why">Checking the JMA forecast.</div></div>
+<div class="pick" aria-live="polite"><div><div class="lead" id="lead">Loading forecast</div><p class="name" id="name">Find a beach</p><div class="why" id="why">Checking the JMA forecast.</div></div>
 <button type="button" class="next" id="next" aria-label="Next beach" style="visibility:hidden"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6l-6 6"></path></svg><span id="count"></span></button></div>
 <dl class="gauge num"><div><dt>Wind</dt><dd id="wind">−</dd></div><div><dt>Waves</dt><dd><span id="wave">−</span><small>m</small></dd></div><div><dt>High tide</dt><dd id="tide">−</dd></div></dl>
 <div class="acts"><button type="button" class="go" id="sub" hidden></button><a class="go" id="go" href="/en/umi/">See all beaches</a><button type="button" class="heart" id="like" aria-pressed="false" aria-label="Favourite" hidden><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M12 20.5C5.5 16 3 12.8 3 9.2A4.7 4.7 0 0 1 7.7 4.5C9.5 4.5 11.1 5.4 12 7C12.9 5.4 14.5 4.5 16.3 4.5A4.7 4.7 0 0 1 21 9.2C21 12.8 18.5 16 12 20.5Z"></path></svg></button></div>
 <div class="small foot"><span id="source">JMA forecast</span><a href="/en/about/">How to read</a><span>Trial</span></div>
 </section>
 </div>
+<main class="page below">
+<h1>Find a surf beach by area</h1>
+<ul class="areas"><li><a href="/en/area/ibaraki/" data-region="ibaraki" style="--tone:#0F7083"><strong>Ibaraki</strong><span>4 beaches</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/en/area/chiba/" data-region="chiba" style="--tone:#0F7083"><strong>Chiba</strong><span>4 beaches</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/en/area/shonan/" data-region="shonan" style="--tone:#0C627C"><strong>Shonan</strong><span>2 beaches</span><em hidden></em><img src="/img/mini-sui.webp?v=eacb7c7b" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/en/area/shizuoka/" data-region="shizuoka" style="--tone:#0F7083"><strong>Shizuoka</strong><span>3 beaches</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/en/area/tokai/" data-region="tokai" style="--tone:#0C627C"><strong>Aichi & Mie</strong><span>2 beaches</span><em hidden></em><img src="/img/mini-sui.webp?v=eacb7c7b" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/en/area/west/" data-region="west" style="--tone:#0F7083"><strong>Wakayama & Shikoku</strong><span>3 beaches</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li><li><a href="/en/area/miyazaki/" data-region="miyazaki" style="--tone:#0F7083"><strong>Miyazaki</strong><span>2 beaches</span><em hidden></em><img src="/img/mini-puka.webp?v=d64d4a7f" alt="" width="96" height="96" loading="lazy"></a></li></ul>
+<h2 class="more">Read before you go</h2>
+<div class="tiles wide"><a class="tile" href="/en/hajimekata/"><img src="/img/tile-22.webp?v=b2b82738" alt="" width="560" height="420" loading="lazy"><strong>How to start</strong><span>Cost, gear and lessons</span></a><a class="tile" href="/en/hajimete/"><img src="/img/tile-33.webp?v=0455d846" alt="" width="560" height="420" loading="lazy"><strong>Beginner beaches</strong><span>Shallow, walkable, with schools</span></a><a class="tile" href="/en/jiki/"><img src="/img/tile-31.webp?v=ae6c5d5f" alt="" width="560" height="420" loading="lazy"><strong>Seasons and water</strong><span>Wetsuits month by month</span></a><a class="tile" href="/en/kaze/"><img src="/img/tile-32.webp?v=448e1564" alt="" width="560" height="420" loading="lazy"><strong>Reading the wind</strong><span>How strong is too strong?</span></a><a class="tile" href="/en/shio/"><img src="/img/tile-42.webp?v=f2f0d306" alt="" width="560" height="420" loading="lazy"><strong>Reading the tide</strong><span>With today’s tide times</span></a><a class="tile" href="/en/tokyo/"><img src="/img/tile-51.webp?v=a2b7af58" alt="" width="560" height="420" loading="lazy"><strong>Surf near Tokyo</strong><span>7 beaches by train</span></a><a class="tile" href="/en/osaka/"><img src="/img/tile-53.webp?v=0df8007e" alt="" width="560" height="420" loading="lazy"><strong>Surf near Osaka</strong><span>Isonoura, Shima, Shikoku</span></a><a class="tile" href="/en/guide/"><img src="/img/tile-21.webp?v=1ed0d95d" alt="" width="560" height="420" loading="lazy"><strong>First-timer guide</strong><span>Standing and falling, in pictures</span></a></div>
+<p class="small foot">Namidoko is a free site that uses Japan Meteorological Agency forecasts to suggest only the days that fit your level, from first-timer to advanced.</p>
+</main>
+<footer class="site"><div><nav aria-label="By area"><h2>By area</h2><ul><li><a href="/en/area/ibaraki/">Ibaraki</a></li><li><a href="/en/area/chiba/">Chiba</a></li><li><a href="/en/area/shonan/">Shonan</a></li><li><a href="/en/area/shizuoka/">Shizuoka</a></li><li><a href="/en/area/tokai/">Aichi & Mie</a></li><li><a href="/en/area/west/">Wakayama & Shikoku</a></li><li><a href="/en/area/miyazaki/">Miyazaki</a></li></ul></nav><nav aria-label="Learn"><h2>Learn</h2><ul><li><a href="/en/hajimekata/">How to start</a></li><li><a href="/en/hajimete/">Beginner beaches</a></li><li><a href="/en/jiki/">Seasons and water</a></li><li><a href="/en/kaze/">Reading the wind</a></li><li><a href="/en/shio/">Reading the tide</a></li><li><a href="/en/tokyo/">Surf near Tokyo</a></li><li><a href="/en/osaka/">Surf near Osaka</a></li></ul></nav><nav aria-label="Tools and fun"><h2>Tools and fun</h2><ul><li><a href="/en/umi/">All beaches</a></li><li><a href="/en/guide/">First-timer guide</a></li><li><a href="/en/junbi/">What to wear</a></li><li><a href="/en/shindan/">Find my level</a></li><li><a href="/en/nami/">Wave sizes</a></li><li><a href="/en/quiz/">Rules quiz</a></li><li><a href="/en/stamp/">Stamp book</a></li></ul></nav></div>
+<p><a href="/en/">Namidoko</a><a href="/en/about/">Sources, ratings and privacy</a></p></footer>
 </body>
 </html>
